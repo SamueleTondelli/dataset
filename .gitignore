@@ -1,0 +1,21 @@
+# Python and local tooling
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+build/
+dist/
+.cache/
+
+# Local datasets, generated outputs, and research history
+artifacts/
+.flywheel/
+
+# Credentials and machine-local settings
+.env
+.env.*
+!.env.example
+.DS_Store

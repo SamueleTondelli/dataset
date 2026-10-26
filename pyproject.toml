@@ -1,0 +1,7 @@
+[project]
+name = "italian-pretrain-data"
+version = "0.1.0"
+description = "Exploratory Italian next-token pretraining dataset preparation."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = []
