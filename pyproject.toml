@@ -4,4 +4,10 @@ version = "0.1.0"
 description = "Exploratory Italian next-token pretraining dataset preparation."
 readme = "README.md"
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "datasets>=5.1.0",
+    "datatrove>=0.10.1",
+    "huggingface-hub>=2.3.0",
+    "pyarrow>=26.0.0",
+    "regex>=2026.9.29",
+]
