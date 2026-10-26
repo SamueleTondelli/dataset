@@ -19,8 +19,7 @@ with `uv add` as experiments need them and run scripts with `uv run`.
 ## Layout
 
 - `scripts/`: focused scripts for individual experiments and processing steps.
-- `data/`: local source and processed datasets (ignored by Git).
-- `outputs/`: generated results and artifacts (ignored by Git).
+- `artifacts/`: artifacts directory (ignored by Git).
 - `.flywheel/`: local research graph and history (managed by Flywheel, ignored by Git).
 
 Start with small samples and record dataset revisions, configurations, seeds,
