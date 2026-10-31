@@ -100,6 +100,38 @@ class TargetTests(unittest.TestCase):
 
 
 class PipelineTests(unittest.TestCase):
+    def test_interleaving_seeded_row_groups_and_exact_provenance(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name in ("a", "b"):
+                pq.write_table(pa.table({"id": [f"{name}{i}" for i in range(12)],
+                                         "text": [f"text {i}" for i in range(12)]}),
+                               root / f"{name}.parquet", row_group_size=3)
+            def read():
+                reader = baseline.InterleavedParquetReader(str(root), sampling_seed=42, batch_size=2)
+                return list(reader.read_files_shard(["a.parquet", "b.parquet"]))
+            a, b = read(), read()
+            self.assertEqual([d.id for d in a], [d.id for d in b])
+            self.assertEqual(len({d.id for d in a}), 24)
+            self.assertEqual([d.metadata['source_shard'] for d in a[:4]],
+                             ['a.parquet', 'a.parquet', 'b.parquet', 'b.parquet'])
+            for doc in a:
+                original = pq.read_table(root / doc.metadata['source_shard']).slice(doc.metadata['source_row'], 1).to_pylist()[0]
+                self.assertEqual(doc.id, original['id'])
+                self.assertEqual(doc.text, original['text'])
+            limited = baseline.InterleavedParquetReader(str(root), sampling_seed=42, batch_size=2, limit=5)
+            self.assertEqual(len(list(limited.read_files_shard(['a.parquet', 'b.parquet']))), 5)
+
+    def test_source_selection_excludes_old_partition_without_mutating_inputs(self):
+        source = {'files': ['000_a.parquet'] + [f'001_{i}.parquet' for i in range(20)]}
+        a = baseline.select_source_files(source, 42, 8, ['000_'])
+        self.assertEqual(a, baseline.select_source_files(source, 42, 8, ['000_']))
+        self.assertEqual(len(set(a['files'])), 8)
+        self.assertFalse(any(p.startswith('000_') for p in a['files']))
+        self.assertEqual(len(source['files']), 21)
+        with self.assertRaises(ValueError): baseline.select_source_files(source, None, 8)
+        with self.assertRaises(ValueError): baseline.select_source_files(source, 42, 22)
+
     def test_real_executor_parquet_writer_manifest_and_repeatability(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -129,6 +161,7 @@ class PipelineTests(unittest.TestCase):
             for name, target, expected_status in (
                 ("run-a", 1000, "completed"),
                 ("run-b", 1000, "completed"),
+                ("run-interleaved", 1000, "completed"),
                 ("run-short", 2000, "input_exhausted"),
             ):
                 output = root / name
@@ -136,6 +169,7 @@ class PipelineTests(unittest.TestCase):
                     baseline.main([
                         "--target-chars", str(target), "--output", str(output),
                         "--bad-domains-dir", str(domains),
+                        *(["--sampling-seed", "42"] if name == "run-interleaved" else []),
                     ])
                 manifest = json.loads((output / "manifest.json").read_text())
                 self.assertEqual(manifest["status"], expected_status)
@@ -148,6 +182,9 @@ class PipelineTests(unittest.TestCase):
                 self.assertTrue(all(row["dump"] == "test-dump" for row in records))
                 self.assertIsNone(records[0]["optional_value"])
                 self.assertEqual(records[1]["optional_value"], 42)
+                if name == "run-interleaved":
+                    self.assertEqual(records[0]["source_shard"], "source.parquet")
+                    self.assertEqual([r["source_row"] for r in records], [5, 6])
                 roundtrip = list(baseline.ParquetReader(str(output / "data"))())
                 self.assertEqual([doc.id for doc in roundtrip], [row["id"] for row in records])
                 self.assertEqual(roundtrip[1].metadata["optional_value"], 42)

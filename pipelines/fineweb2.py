@@ -9,6 +9,7 @@ import json
 import math
 from pathlib import Path
 import platform
+import random
 import shutil
 import subprocess
 from urllib.parse import urlsplit
@@ -21,6 +22,7 @@ from datatrove.pipeline.readers import ParquetReader
 from datatrove.pipeline.writers import ParquetWriter
 from huggingface_hub import HfApi, RepoFile
 import pyarrow.parquet as pq
+import pyarrow as pa
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -144,6 +146,74 @@ class CharacterTarget(PipelineStep):
         })
 
 
+class InterleavedParquetReader(ParquetReader):
+    """Interleave file batches after seeded row-group shuffling; retain source rows."""
+
+    def __init__(self, *args, sampling_seed: int, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.sampling_seed = sampling_seed
+
+    def read_file(self, filepath):
+        with self.data_folder.open(filepath, "rb") as handle, pq.ParquetFile(handle) as reader:
+            offsets = [0]
+            for group in range(reader.num_row_groups):
+                offsets.append(offsets[-1] + reader.metadata.row_group(group).num_rows)
+            order = list(range(reader.num_row_groups))
+            random.Random(f"{self.sampling_seed}:{filepath}").shuffle(order)
+            for group in order:
+                row = offsets[group]
+                for batch in reader.iter_batches(batch_size=self.batch_size, row_groups=[group]):
+                    for record in batch.to_pylist():
+                        doc = self.get_document_from_dict(record, filepath, row)
+                        if doc is not None:
+                            doc.metadata.update(source_shard=filepath, source_row=row)
+                            yield doc
+                        row += 1
+
+    def read_files_shard(self, shard):
+        readers = [iter(self.read_file(path)) for path in shard]
+        active = list(readers)
+        emitted = skipped = 0
+        self.stat_update("input_files", value=len(shard))
+        try:
+            while active:
+                remaining = []
+                for reader in active:
+                    for _ in range(self.batch_size):
+                        if self.limit != -1 and emitted >= self.limit:
+                            return
+                        try:
+                            doc = next(reader)
+                        except StopIteration:
+                            break
+                        if skipped < self.skip:
+                            skipped += 1
+                            continue
+                        emitted += 1
+                        yield doc
+                    else:
+                        remaining.append(reader)
+                active = remaining
+        finally:
+            for reader in readers:
+                reader.close()
+
+
+def select_source_files(source, seed=None, count=None, excluded_prefixes=()):
+    available = source["files"]
+    eligible = [path for path in available if not any(path.startswith(prefix) for prefix in excluded_prefixes)]
+    if not eligible:
+        raise ValueError("source selection excludes every file")
+    if count is not None and (seed is None or count > len(eligible)):
+        raise ValueError("sample-shards requires a sampling seed and enough eligible files")
+    selected = random.Random(seed).sample(eligible, count) if count is not None else eligible
+    return source | {"files": selected, "file_selection": {
+        "available_files": len(available), "eligible_files": len(eligible),
+        "excluded_prefixes": list(excluded_prefixes), "sample_shards": count,
+        "seed": seed,
+    }}
+
+
 def resolve_source(revision: str) -> dict:
     api = HfApi()
     sha = api.dataset_info(DATASET, revision=revision).sha
@@ -204,6 +274,9 @@ def main(argv=None):
     parser.add_argument("--min-chars", type=positive_int, default=500)
     parser.add_argument("--max-chars", type=positive_int, default=50_000)
     parser.add_argument("--max-input-docs", type=positive_int, help="optional input cap for smoke runs")
+    parser.add_argument("--sampling-seed", type=int, help="interleave source batches and shuffle row groups with this seed")
+    parser.add_argument("--sample-shards", type=positive_int, help="sample this many eligible source files without replacement")
+    parser.add_argument("--exclude-shard-prefix", action="append", default=[], help="exclude source file names starting with this prefix; repeatable")
     args = parser.parse_args(argv)
     config = FilterConfig(
         args.min_language_score, args.max_non_alphanumeric_ratio,
@@ -217,7 +290,11 @@ def main(argv=None):
     output = args.output.resolve()
     if output.exists():
         parser.error(f"{output} already exists; choose a new run directory")
-    source = resolve_source(args.revision)
+    try:
+        source = select_source_files(resolve_source(args.revision), args.sampling_seed,
+                                     args.sample_shards, args.exclude_shard_prefix)
+    except ValueError as error:
+        parser.error(str(error))
     output.mkdir(parents=True, exist_ok=False)
     inputs = output / "inputs"
     inputs.mkdir()
@@ -232,7 +309,9 @@ def main(argv=None):
         "status": "running", "started_at": datetime.now(timezone.utc).isoformat(),
         "source": source, "filters": asdict(config), "target_chars": args.target_chars,
         "max_input_docs": args.max_input_docs, "tasks": 1, "workers": 1,
-        "sampling": "sorted shard order, original row order, no shuffle",
+        "sampling": ("seeded file selection; interleaved 1000-document batches; shuffled row groups, original row order within groups"
+                     if args.sampling_seed is not None else "sorted shard order, original row order, no shuffle"),
+        "sampling_seed": args.sampling_seed,
         "character_unit": "Unicode code points in unchanged text",
         "non_alphanumeric": "not str.isalnum(); includes whitespace and punctuation",
         "blocked_domains": len(bad_domains),
@@ -247,13 +326,15 @@ def main(argv=None):
     }
     write_json(output / "manifest.json", manifest)
     try:
-        reader = ParquetReader(
-            source["folder"], paths_file=str(inputs / "files.txt"),
-            limit=args.max_input_docs or -1,
-        )
+        reader_type = ParquetReader if args.sampling_seed is None else InterleavedParquetReader
+        reader_options = {} if args.sampling_seed is None else {"sampling_seed": args.sampling_seed}
+        reader = reader_type(source["folder"], paths_file=str(inputs / "files.txt"),
+                             limit=args.max_input_docs or -1, **reader_options)
         # Retain the source schema, including nullable fields and metadata columns.
         with reader.data_folder.open(source["files"][0], "rb") as handle:
             schema = pq.read_schema(handle).remove_metadata()
+        if args.sampling_seed is not None:
+            schema = schema.append(pa.field("source_shard", pa.string())).append(pa.field("source_row", pa.int64()))
         LocalPipelineExecutor(
             pipeline=[
                 reader,

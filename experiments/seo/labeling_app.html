@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Italian corpus review</title>
+<style>
+:root{font-family:system-ui,sans-serif;color:#253a32;background:#f5f6f1}*{box-sizing:border-box}body{margin:0}header{display:flex;align-items:center;gap:22px;padding:16px 28px;background:#fff;border-bottom:1px solid #d7dfd7}h1{font-size:19px;margin:0}nav{display:flex;gap:6px}nav a{color:inherit;text-decoration:none;padding:8px 12px;border-radius:6px}nav a.active{background:#e3eee6}button,input,select,textarea{font:inherit}button{cursor:pointer;background:#fff;color:inherit;border:1px solid #b9c9be;border-radius:6px;padding:9px 14px}button:hover{background:#e8efe8}button:disabled{opacity:.45;cursor:default}.toolbar{margin-left:auto;display:flex;gap:8px}main{padding:22px 28px}h2{font-size:24px;margin:0 0 5px;overflow-wrap:anywhere}.small{font-size:13px;color:#637369}.status{padding:9px 28px;background:#e8f0e8;font-size:13px;min-height:36px}.status.error{background:#f8e3dc;color:#852b20}.reviewbar{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:16px}.heading{margin-right:auto}.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{font-weight:600}.salad{border-color:#b87964}.bad{border-color:#ad944b}.good{border-color:#4d8667}.notes{display:flex;align-items:center;gap:12px;margin:0 0 16px}textarea{border:1px solid #c6d0c7;border-radius:6px;padding:8px;background:#fff}.notes textarea{width:350px;max-width:100%;height:40px;resize:vertical}.articles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}.articles.single{grid-template-columns:minmax(0,900px);justify-content:center}.article{background:#fff;border:1px solid #d9e1d8;border-radius:8px;overflow:hidden}.article h3{font-size:14px;margin:0;padding:14px 16px 5px}.url{font-size:12px;line-height:1.5;color:#65766b;overflow-wrap:anywhere;padding:0 16px 12px}.text{padding:16px;border-top:1px solid #e2e6df;white-space:pre-wrap;overflow-wrap:anywhere;font:16px/1.65 Georgia,serif;max-height:calc(100vh - 330px);min-height:240px;overflow:auto}.single .text{max-height:none}#options{padding:18px;margin-bottom:20px;background:#fff;border:1px solid #d9e1d8;border-radius:8px}#filters{display:flex;gap:16px;align-items:end;flex-wrap:wrap}label{display:grid;gap:5px;font-size:13px}select,input{padding:8px;border:1px solid #bbc9bf;border-radius:5px;background:#fff}input[type=number]{width:85px}.rubric{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:16px 0}.rubric textarea{width:100%;min-height:100px}.empty{padding:70px 0;text-align:center;color:#65766b}#progress{font-size:13px;color:#637369;margin:14px 0}.legend{margin-top:14px;font-size:12px;color:#637369}@media(max-width:900px){header{padding:12px 16px;gap:8px;flex-wrap:wrap}main{padding:18px 16px}.articles,.rubric{grid-template-columns:1fr}.text{max-height:65vh}.toolbar{margin-left:auto}.reviewbar{gap:12px}.status{padding:9px 16px}}
+</style>
+<header><h1>Italian corpus review</h1><nav><a href="/domains" id="domainLink">Domains</a><a href="/documents" id="docLink">Documents</a></nav><div class="toolbar"><button id="undo" disabled>Undo last</button><button id="optionsToggle">Options</button></div></header>
+<div id="message" class="status">Loading saved labels…</div>
+<main><section id="options" hidden><div id="filters"></div><div id="rubricFields" class="rubric"></div><button id="saveRubric">Save rubric</button><p class="small">Labels save automatically to labels.parquet. Reopen this app to resume.</p></section><div id="reader"></div><div id="progress"></div></main>
+<script>
+const token='__TOKEN__';const mode=location.pathname==='/documents'?'documents':'domains';
+let state,items=[],current=null,pages=[],info=null,round=0,busy=false,reviewedIds=new Set();
+const $=id=>document.getElementById(id);
+function el(tag,text,cls){const x=document.createElement(tag);if(text!==undefined)x.textContent=text;if(cls)x.className=cls;return x}
+function message(text,error=false){$('message').textContent=text;$('message').className='status'+(error?' error':'')}
+async function api(path,data){const response=await fetch(path,data?{method:'POST',headers:{'Content-Type':'application/json','X-Review-Token':token},body:JSON.stringify(data)}:{});const result=await response.json();if(!response.ok)throw Error(result.error||'Request failed');return result}
+async function guarded(fn){if(busy)return;busy=true;document.querySelectorAll('button').forEach(b=>b.disabled=true);try{await fn()}catch(e){message(e.message,true)}finally{busy=false;document.querySelectorAll('button').forEach(b=>b.disabled=false);$('undo').disabled=!state?.last_event}}
+function button(text,fn,cls){const b=el('button',text,cls);b.onclick=()=>guarded(fn);return b}
+function control(label,child){const box=el('label',label);child.setAttribute('aria-label',label);box.append(child);return box}
+function select(id,options){const x=el('select');x.id=id;for(const [value,label] of options){const o=el('option',label);o.value=value;x.append(o)}return x}
+function setup(){
+ $('domainLink').classList.toggle('active',mode==='domains');$('docLink').classList.toggle('active',mode==='documents');
+ const filters=$('filters');
+ if(mode==='domains'){const n=el('input');n.id='top';n.type='number';n.min=1;n.max=100;n.value=5;filters.append(control('Top domains per cluster',n))}
+ else{
+  filters.append(control('Sample split',select('split',[['train','Training sample'],['evaluation','Evaluation sample']])));
+  filters.append(control('Sample stratum',select('stratum',[['all','Clustered + unclustered'],['clustered','Clustered'],['unclustered','Unclustered']])));
+  filters.append(button('Add 50 samples per stratum',async()=>{await api('/api/sample',{per_stratum:state.sampling.per_stratum+50});await refresh();await next();message('Sample extended. Earlier samples are preserved.')}));
+ }
+ filters.querySelectorAll('select,input').forEach(x=>x.onchange=()=>guarded(async()=>{await refresh();await next()}));
+ $('optionsToggle').onclick=()=>{$('options').hidden=!$('options').hidden};
+ $('saveRubric').onclick=()=>guarded(async()=>{const rubric={};for(const key of Object.keys(state.rubric))rubric[key]=$('rubric_'+key).value;await api('/api/rubric',{rubric});await refresh();message('Rubric saved.')});
+ $('undo').onclick=()=>guarded(async()=>{if(!state.last_event)return;const restored=await api('/api/undo',{event_id:state.last_event});await refresh();const row=items.find(r=>(mode==='domains'?r.domain:r.doc_id)===restored.target);await next(row);message('Last label undone.')} );
+}
+async function refresh(){
+ state=await api('/api/status');$('undo').disabled=!state.last_event;
+ const fields=$('rubricFields');fields.replaceChildren();for(const [key,value] of Object.entries(state.rubric)){const t=el('textarea');t.id='rubric_'+key;t.value=value;fields.append(control(key.replaceAll('_',' '),t))}
+ if(mode==='domains'){const q=await api('/api/domains?'+new URLSearchParams({top:$('top').value}));items=q.items;$('progress').textContent=`${items.length} domains remaining · ${state.annotations.domain||0} reviewed · top domains cover ${(q.coverage*100).toFixed(1)}% of selected documents.`}
+ else{items=await api('/api/documents?'+new URLSearchParams({split:$('split').value,stratum:$('stratum').value}));$('progress').textContent=`${items.length} documents remaining in this sample · ${state.annotations.document||0} reviewed.`}
+}
+async function next(row=items[0]){
+ if(!row){current=null;info=null;pages=[];$('reader').replaceChildren(el('div','All done for this queue. You can extend it in Options.','empty'));return}
+ current=mode==='domains'?row.domain:row.doc_id;round=0;reviewedIds.clear();
+ if(mode==='domains'){info=await api('/api/domain?'+new URLSearchParams({domain:row.domain,focus:row.focus}));info.focus=row.focus;pages=info.documents}
+ else{info=await api('/api/document?'+new URLSearchParams({id:row.doc_id}));pages=[info]}
+ for(const d of pages)reviewedIds.add(d.doc_id);render();
+}
+function render(note=''){
+ const reader=$('reader');reader.replaceChildren();
+ const bar=el('div',undefined,'reviewbar'),heading=el('div',undefined,'heading');heading.append(el('h2',mode==='domains'?current:'Document review'),el('div',mode==='domains'?`${info.working_count} documents in the working pool · label applies to this hostname` : info.domain,'small'));bar.append(heading);
+ const actions=el('div',undefined,'actions');for(const [key,name,cls] of [['word_salad','1 · Word salad','salad'],['legible_bad','2 · Legible but bad','bad'],['good_text','3 · Good text','good']]){const b=button(name,()=>save(key),cls);b.title=state.rubric[key];actions.append(b)}actions.append(button(mode==='domains'?'Mixed':'Unsure',()=>save(mode==='domains'?'mixed':'unsure')),button('Skip',()=>save('skip')));bar.append(actions);reader.append(bar);
+ const notes=el('div',undefined,'notes');const input=el('textarea');input.id='note';input.placeholder='Optional note';input.setAttribute('aria-label','Optional note');input.value=note;notes.append(input);
+ if(mode==='domains')notes.append(button('Show 3 other articles',async()=>{const note=$('note').value;const result=await api('/api/domain?'+new URLSearchParams({domain:current,focus:info.focus,round:++round,exclude:JSON.stringify([...reviewedIds])}));if(!result.documents.length){message('No more archived articles for this domain.');return}pages=result.documents;for(const d of pages)reviewedIds.add(d.doc_id);render(note)}));reader.append(notes);
+ const articles=el('section',undefined,'articles'+(mode==='documents'?' single':''));articles.setAttribute('aria-label','Archived articles');
+ pages.forEach((d,i)=>{const article=el('article',undefined,'article');article.append(el('h3',mode==='domains'?`Article ${i+1}`:'Archived document'),el('div',d.url,'url'),el('div',d.text,'text'));articles.append(article)});reader.append(articles,el('div','1 / 2 / 3 to label · saves automatically and opens the next item.','legend'));
+}
+async function save(decision){if(!current)return;await api('/api/label',{kind:mode==='domains'?'domain':'document',target:current,decision,reviewed_ids:[...reviewedIds],note:$('note').value});await refresh();await next();message('Saved to labels.parquet · '+decision.replaceAll('_',' ')+'.')}
+document.addEventListener('keydown',e=>{if(['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)||!current||busy)return;const key={'1':'word_salad','2':'legible_bad','3':'good_text'}[e.key];if(key){e.preventDefault();guarded(()=>save(key))}});
+(async()=>{try{state=await api('/api/status');setup();await refresh();await next();message('Labels saved automatically · your progress resumes between sessions.')}catch(e){message(e.message,true)}})();
+</script></html>
