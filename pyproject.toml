@@ -13,10 +13,31 @@ dependencies = [
 ]
 
 [dependency-groups]
+gpt = [
+    "matplotlib>=3.11.2",
+    "torch>=2.9.1,<2.10",
+    "sentencepiece==0.2.1",
+    "scikit-learn>=1.9.1",
+]
+gru = [
+    "torch>=2.9.1,<2.10",
+    "sentencepiece==0.2.1",
+    "scikit-learn>=1.9.1",
+]
 embeddings = [
     "matplotlib>=3.11.2",
     "scikit-learn>=1.9.1",
     "torch>=2.9.1,<2.10",
     "transformers>=5.20.2",
     "umap-learn>=0.5.12",
+]
+fasttext = [
+    "fasttext==0.9.3",
+    "scikit-learn>=1.9.1",
+]
+ngram = [
+    "kenlm==0.3.0",
+    "matplotlib>=3.11.2",
+    "scikit-learn>=1.9.1",
+    "sentencepiece==0.2.1",
 ]

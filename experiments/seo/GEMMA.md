@@ -53,3 +53,25 @@ Focused checks:
 uv run --locked --group embeddings python -m unittest experiments/seo/test_embed_cluster.py
 PYTHONPATH=experiments/seo uv run --locked --group embeddings python -m unittest experiments/seo/test_compare_gemma.py
 ```
+
+The primary Gemma UMAP10 seed-42 fit has a descriptive review in
+`artifacts/seo-embeddings/gemma2-10k-labels/`: `catalog.md`,
+`cluster_labels.parquet`, `labeled_assignments.parquet`, and an offline
+`review.html` with the full archived sample texts. It covers all 48 clusters
+with 192 inspected excerpts (central, boundary and random; additional samples
+for mixed groups). These are topic/quality descriptions, independent of the
+three classifier classes. The 4,395 unassigned documents remain unreviewed.
+
+To prepare a separate review for another frozen fit:
+
+```bash
+uv run --locked --group embeddings python experiments/seo/review_cluster_catalog.py prepare \
+  --run PATH_TO_FIT --output NEW_REVIEW_DIRECTORY
+uv run --locked --group embeddings python experiments/seo/review_cluster_catalog.py show \
+  --output NEW_REVIEW_DIRECTORY --start 0 --end 8
+```
+
+Use `extra --clusters ...` for more saved random examples. Descriptive
+annotations are saved with the script's `save_batch` function after reading
+the evidence; `export --output ...` validates complete cluster coverage and
+input hashes before writing the catalog. No model fitting is needed.

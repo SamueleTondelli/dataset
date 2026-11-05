@@ -320,3 +320,17 @@ For the controlled E5 / EmbeddingGemma 2 comparison on matched Italian documents
 see [the Gemma experiment guide](experiments/seo/GEMMA.md). It preserves document
 text and reference chunk boundaries, refits PCA/UMAP for both encoders, and saves
 resumable embeddings plus cluster comparisons.
+
+For supervised fastText on complete text with the same Gemma labels and domain
+partitions, see [the fastText experiment guide](experiments/seo/FASTTEXT.md).
+It compares word/character n-grams and checks the archived residual-spam audits
+separately from training and model selection.
+
+For paired good-text/word-salad GRU language models using the frozen n-gram
+SentencePiece tokenizer, see [the GRU experiment guide](experiments/seo/GRU.md).
+It documents the GPU hyperparameter sweep, validation-only selection and saved
+model inference.
+
+For the small GPT-style replacement using the same paired-LM data and tokenizer,
+see [the GPT experiment guide](experiments/seo/GPT.md). It documents explicit
+initialization, the GPU sweep and saved-model inference.

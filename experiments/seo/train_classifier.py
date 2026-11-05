@@ -2,6 +2,7 @@
 
 import argparse
 from collections import Counter
+import hashlib
 from datetime import datetime, timezone
 from importlib.metadata import version
 from itertools import product
@@ -59,13 +60,22 @@ def align_labels(labels, embeddings):
     return np.asarray(indices)
 
 
-def make_splits(y, groups, seed):
+def make_splits(y, groups, seed, reference=None):
     """One fold for test, one for validation, three for training; domains never cross."""
     partition = np.full(len(y), 'train', dtype=object)
-    splitter = StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=seed)
-    folds = list(splitter.split(np.zeros(len(y)), y, groups))
-    partition[folds[0][1]] = 'test'
-    partition[folds[1][1]] = 'validation'
+    if reference is None:
+        splitter = StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=seed)
+        folds = list(splitter.split(np.zeros(len(y)), y, groups))
+        partition[folds[0][1]] = 'test'
+        partition[folds[1][1]] = 'validation'
+    else:
+        if not set(reference.values()) <= {'train', 'validation', 'test'}:
+            raise ValueError('Invalid reference domain split')
+        # Preserve old held-out domains. Previously unlabeled domains receive a
+        # deterministic 60/20/20 allocation without examining their labels.
+        for i, group in enumerate(groups):
+            fold = int.from_bytes(hashlib.sha256(f'{seed}:{group}'.encode()).digest()[:8], 'big') % 5
+            partition[i] = reference.get(group, 'test' if fold == 0 else 'validation' if fold == 1 else 'train')
     seen = set()
     for split in ('train', 'validation', 'test'):
         mask = partition == split
@@ -202,16 +212,20 @@ def train(args):
     for name in ('manifest.json','rubric.json'):
         source=args.labels.parent/name
         if source.exists(): shutil.copyfile(source, inputs/('labeling_'+name))
+    if args.split_reference:
+        shutil.copyfile(args.split_reference, inputs/'split_reference.parquet')
     manifest = {'status':'running', 'started_at':datetime.now(timezone.utc).isoformat(),
                 'parameters':{k:str(v) if isinstance(v,Path) else v for k,v in vars(args).items()},
                 'classes':list(CLASSES), 'embedding_model':embedding_manifest['model'],
+                'provenance':embedding_manifest.get('provenance'),
                 'inputs':{'labels_sha256':file_hash(inputs/'labels.parquet'),
                           'embeddings_path':str(args.embeddings.resolve()), 'embeddings_sha256':file_hash(args.embeddings)},
                 'hardware':{'device':args.device, 'name':torch.cuda.get_device_name(0) if args.device=='cuda' else 'CPU'},
                 'packages':{name:version(name) for name in ('torch','numpy','scikit-learn','pyarrow')},
                 'notes':['All three-class assignments are regular labels; no weak/strong weighting.',
                          'Mixed, unsure, skipped and unlabeled documents are excluded, except explicit individual class overrides.',
-                         'Fresh five-fold stratified domain groups: folds 2–4 train, fold 1 validation, fold 0 test.',
+                         ('Reference classifier domain partitions preserved; new domains assigned by seed/domain SHA256 modulo five (0 test, 1 validation, others train).'
+                          if args.split_reference else 'Fresh five-fold stratified domain groups: folds 2–4 train, fold 1 validation, fold 0 test.'),
                          'All original evaluation domains remain reserved, including their regularly labeled cluster members; the 80-document review queue stays untouched.',
                          'Class weighting depends only on training class counts.',
                          'Model/epoch selection uses validation macro F1, with log loss breaking ties. Test is evaluated after selection.',
@@ -234,7 +248,14 @@ def train(args):
         selected = np.flatnonzero(valid)
         y = np.array([CLASSES.index(rows[i]['label']) for i in selected])
         groups = np.array([rows[i]['split_group'] for i in selected])
-        splits = make_splits(y, groups, args.seed)
+        reference = None
+        if args.split_reference:
+            reference = {}
+            for row in pq.read_table(inputs/'split_reference.parquet', columns=['split_group','classifier_split']).to_pylist():
+                prior = reference.setdefault(row['split_group'], row['classifier_split'])
+                if prior != row['classifier_split']: raise ValueError('Inconsistent reference domain splits')
+            manifest['inputs']['split_reference_sha256'] = file_hash(inputs/'split_reference.parquet')
+        splits = make_splits(y, groups, args.seed, reference)
         selected_rows = [rows[i] | {'classifier_split':str(split)} for i,split in zip(selected,splits)]
         dataset = pa.Table.from_pylist(selected_rows).replace_schema_metadata(None)
         dataset = dataset.append_column('embedding', table['embedding'].take(pa.array(indices[selected])))
@@ -320,6 +341,7 @@ def main():
     p.add_argument('--embeddings',type=Path,default=DEFAULT_EMBEDDINGS)
     p.add_argument('--output',type=Path,required=True)
     p.add_argument('--seed',type=int,default=42)
+    p.add_argument('--split-reference',type=Path,help='Prior labeled_embeddings file; preserve domain partitions, hash-assign newly labeled domains')
     p.add_argument('--trials',type=int,help='Limit the sweep for a smoke run; default is 3 linear + 48 FFNs')
     p.add_argument('--epochs',type=int,default=100)
     p.add_argument('--patience',type=int,default=15)

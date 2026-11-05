@@ -45,6 +45,15 @@ class ClassifierTests(unittest.TestCase):
         self.assertAlmostEqual(float(weights[0]/weights[2]),16)
         self.assertAlmostEqual(float(class_weights(y,'sqrt')[0]/class_weights(y,'sqrt')[2]),4)
 
+    def test_reference_domain_partitions_remain_fixed(self):
+        groups=np.repeat([f'domain{i}' for i in range(90)],3)
+        y=np.tile(np.arange(3),90)
+        reference={f'domain{i}':('test','validation','train')[i%3] for i in range(45)}
+        a=make_splits(y,groups,42,reference)
+        for i in range(45): self.assertEqual(set(a[groups==f'domain{i}']),{reference[f'domain{i}']})
+        np.testing.assert_array_equal(a,make_splits(y,groups,42,reference))
+        for group in set(groups): self.assertEqual(len(set(a[groups==group])),1)
+
     def test_fit_learns_and_checkpoint_roundtrip_preserves_predictions(self):
         torch.set_num_threads(1)
         x=torch.eye(3).repeat_interleave(20,dim=0);y=torch.arange(3).repeat_interleave(20)
