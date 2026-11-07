@@ -13,11 +13,14 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 
-import train_gru as shared
+if __package__:
+    from . import train_gru as shared
+else:
+    import train_gru as shared
 
 ROOT = shared.ROOT
-SOURCE = shared.DEFAULT
 DEFAULT = ROOT / 'artifacts/seo-classifier/gpt-sentencepiece-v1'
+SOURCE = DEFAULT
 SCHEDULE = [(1_000_000, 14), (4_000_000, 6), (12_000_000, 3), (24_000_000, 2)]
 
 
@@ -124,8 +127,7 @@ def configs():
 
 def snapshot(output):
     paths = [Path(__file__), Path(__file__).with_name('train_gru.py'),
-             Path(__file__).with_name('test_train_gpt.py'), Path(__file__).with_name('run_gpt_sweep.py'),
-             Path(__file__).with_name('GPT.md'), ROOT / 'pyproject.toml', ROOT / 'uv.lock']
+             Path(__file__).with_name('run_gpt_sweep.py'), ROOT / 'pyproject.toml', ROOT / 'uv.lock']
     for path in paths:
         if path.exists():
             shutil.copyfile(path, output / 'inputs' / path.name)

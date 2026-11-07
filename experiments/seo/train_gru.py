@@ -23,7 +23,7 @@ from torch import nn
 from torch.nn import functional as F
 
 ROOT = Path(__file__).resolve().parents[2]
-SOURCE = ROOT / 'artifacts/seo-classifier/ngram-sentencepiece-v1'
+SOURCE = ROOT / 'artifacts/seo-classifier/gpt-sentencepiece-v1'
 DEFAULT = ROOT / 'artifacts/seo-classifier/gru-sentencepiece-v1'
 PAIRS = {'gold_balanced': ('good_gold', 'salad_gold'),
          'gold_large_good': ('good_augmented', 'salad_gold'),
@@ -195,9 +195,7 @@ def prepare(source, output):
 
 
 def snapshot(output):
-    for path in [Path(__file__), Path(__file__).with_name('test_train_gru.py'),
-                 Path(__file__).with_name('run_gru_sweep.py'), Path(__file__).with_name('GRU.md'),
-                 ROOT / 'pyproject.toml', ROOT / 'uv.lock']:
+    for path in [Path(__file__), ROOT / 'pyproject.toml', ROOT / 'uv.lock']:
         if path.exists():
             shutil.copyfile(path, output / 'inputs' / path.name)
 

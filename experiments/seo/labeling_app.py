@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 import fcntl
 from functools import lru_cache
 import hashlib
+import ipaddress
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
@@ -22,8 +23,10 @@ import uuid
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-from audit_cluster_domains import registrable_domain
-from embed_cluster import file_hash
+if __package__:
+    from .embed_cluster import file_hash
+else:
+    from embed_cluster import file_hash
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -34,6 +37,29 @@ RUBRIC = {
     'legible_bad': 'Readable SEO/spam, unwanted promotion (including steroid sales), or low-value templated copy. Judge substance and purpose, not topic alone.',
     'good_text': 'Useful coherent articles, discussions, documentation, reference material or other substantive text. Commercial or controversial topics are not automatically bad.',
 }
+
+
+def registrable_domain(host, rules):
+    """Apply the pinned Public Suffix List, including wildcard/exception rules."""
+    try:
+        ipaddress.ip_address(host)
+        return host
+    except ValueError:
+        pass
+    labels = host.split('.')
+    matches = [1]
+    for i in range(len(labels)):
+        suffix = '.'.join(labels[i:])
+        if '!' + suffix in rules:
+            size = len(labels) - i - 1
+            break
+        if suffix in rules:
+            matches.append(len(labels) - i)
+        if i > 0 and '*.' + suffix in rules:
+            matches.append(len(labels) - i + 1)
+    else:
+        size = max(matches)
+    return '.'.join(labels[-(size + 1):])
 
 
 def utc():
@@ -425,11 +451,11 @@ def main():
     parser.add_argument('--workspace',type=Path,default=DEFAULT_WORKSPACE)
     sub=parser.add_subparsers(dest='action',required=True)
     p=sub.add_parser('prepare')
-    p.add_argument('--samples',type=Path,default=ROOT/'artifacts/seo-embeddings/replication-samples/sample_inputs.parquet')
+    p.add_argument('--samples',type=Path,default=ROOT/'artifacts/seo-embeddings/gemma2-100k/embeddings.parquet')
     p.add_argument('--assignments',type=Path,default=ROOT/'artifacts/seo-embeddings/joint-100k/joint/umap10_seed42_leaf50_10/assignments.parquet')
     p.add_argument('--labels',type=Path,default=ROOT/'artifacts/seo-embeddings/joint-100k-labels/cluster_labels.parquet')
     p.add_argument('--baseline',type=Path,default=ROOT/'artifacts/fineweb2/raw-baseline-1b-replication/data')
-    p.add_argument('--psl',type=Path,default=ROOT/'artifacts/seo-embeddings/cluster-domain-audit/public_suffix_list.dat')
+    p.add_argument('--psl',type=Path,default=DEFAULT_WORKSPACE/'public_suffix_list.dat')
     p.add_argument('--seed',type=int,default=20261029)
     p.add_argument('--holdout',type=float,default=.2)
     p.add_argument('--sample-per-stratum',type=int,default=200)

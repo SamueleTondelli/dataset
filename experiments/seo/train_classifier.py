@@ -23,11 +23,14 @@ from sklearn.model_selection import StratifiedGroupKFold
 import torch
 from torch import nn
 
-from embed_cluster import file_hash
+if __package__:
+    from .embed_cluster import file_hash
+else:
+    from embed_cluster import file_hash
 
 ROOT = Path(__file__).resolve().parents[2]
 CLASSES = ('word_salad', 'legible_bad', 'good_text')
-DEFAULT_EMBEDDINGS = ROOT/'artifacts/seo-embeddings/replication-embeddings-v2/embeddings.parquet'
+DEFAULT_EMBEDDINGS = ROOT/'artifacts/seo-embeddings/gemma2-100k/embeddings.parquet'
 DEFAULT_LABELS = ROOT/'artifacts/seo-labeling/joint-100k/labels.parquet'
 
 
@@ -205,7 +208,7 @@ def train(args):
     args.output.mkdir(parents=True, exist_ok=False)
     inputs = args.output/'inputs'; inputs.mkdir()
     shutil.copyfile(args.labels, inputs/'labels.parquet')
-    for source in [Path(__file__), Path(__file__).with_name('test_train_classifier.py'), ROOT/'pyproject.toml', ROOT/'uv.lock']:
+    for source in [Path(__file__), ROOT/'pyproject.toml', ROOT/'uv.lock']:
         if source.exists(): shutil.copyfile(source, inputs/source.name)
     embedding_manifest = json.loads(args.embeddings.with_name('manifest.json').read_text())
     shutil.copyfile(args.embeddings.with_name('manifest.json'), inputs/'embedding_manifest.json')
