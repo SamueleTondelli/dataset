@@ -8,6 +8,7 @@ import argparse
 from datetime import datetime, timezone
 from importlib.metadata import version
 import json
+import math
 import os
 from pathlib import Path
 import shutil
@@ -20,7 +21,7 @@ import pyarrow.compute as pc
 import pyarrow.parquet as pq
 
 from pipelines.fineweb2 import positive_int, sha256, write_json
-from pipelines.score_filters import ClassifierScoreFilter, GPTScoreFilter, ChunkScoreFilter
+from pipelines.score_filters import ClassifierScoreFilter, HQPlusScoreFilter, GPTScoreFilter, ChunkScoreFilter
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -67,7 +68,7 @@ class PoolReader(ParquetReader):
                     index += 1
 
 
-def output_schema(input_path):
+def output_schema(input_path, *, hq_plus=False):
     schema = pq.read_schema(input_path).remove_metadata()
     fields = [field for field in schema if field.name != "embedding"]
     fields += [pa.field(name, dtype) for name, dtype in [
@@ -76,9 +77,33 @@ def output_schema(input_path):
         ("gpt_score", pa.float64()), ("chunk_distance", pa.float64()),
         ("chunk_count", pa.int64()), ("chunk_score_status", pa.string()), ("filter_reason", pa.string()),
     ]]
+    if hq_plus:
+        fields += [pa.field(name,dtype) for name,dtype in [
+            ("hq_plus_score",pa.float64()),("hq_plus_logit",pa.float64()),
+            ("hq_input_tokens",pa.int64()),("hq_scored_tokens",pa.int64()),("hq_truncated",pa.bool_())]]
     if len({field.name for field in fields}) != len(fields):
         raise ValueError("Input columns conflict with pipeline score/provenance columns")
     return pa.schema(fields)
+
+
+def make_filters(args, policy, writer):
+    shared = dict(device=args.device, batch_size=args.batch_size, inference_batch_size=args.inference_batch_size)
+    hq_options = shared | dict(inference_batch_size=min(args.inference_batch_size,8))
+    if args.hq_shared_classifier is not None:
+        filters = [HQPlusScoreFilter(min_score=args.hq_min_score,
+            classifier_checkpoint=args.hq_shared_classifier, local_files_only=True,
+            exclusion_writer=writer("rejected/hq_plus"), **hq_options)]
+    else:
+        filters = [ClassifierScoreFilter(args.classifier_checkpoint, min_score=None, local_files_only=True,
+            exclusion_writer=writer("rejected/classifier"), **shared)]
+        if args.hq_min_score is not None:
+            filters.append(HQPlusScoreFilter(min_score=args.hq_min_score, local_files_only=True,
+                exclusion_writer=writer("rejected/hq_plus"), **hq_options))
+    return filters + [
+        GPTScoreFilter(args.gpt_model_dir, max_score=policy["gpt_cut"],
+            exclusion_writer=writer("rejected/gpt"), **shared),
+        ChunkScoreFilter(max_score=policy["chunk_cut"], local_files_only=True,
+            exclusion_writer=writer("rejected/chunk"), **shared)]
 
 
 def verify_recorded_file(path, manifest):
@@ -103,6 +128,9 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input", type=Path, default=ARTIFACTS / "seo-embeddings/gemma2-100k/embeddings.parquet")
     parser.add_argument("--classifier-checkpoint", type=Path, default=ARTIFACTS / "seo-classifier/ffn-gemma2-v2/model.pt")
+    parser.add_argument("--hq-min-score", type=float, help="Additional HQ-Plus sigmoid-score minimum (0 to 1); disabled unless provided")
+    parser.add_argument("--hq-shared-classifier", type=Path,
+                        help="Compatible XLM-R three-class checkpoint; share its encoder with HQ-Plus instead of using Gemma FFN")
     parser.add_argument("--gpt-model-dir", type=Path, default=ARTIFACTS / "seo-classifier/gpt-sentencepiece-v1")
     parser.add_argument("--policy-manifest", type=Path, default=ARTIFACTS / "seo-filtering/score-cascade-pilot-v2/manifest.json")
     parser.add_argument("--output", type=Path, required=True, help="new run directory")
@@ -113,12 +141,17 @@ def main(argv=None):
     parser.add_argument("--inference-batch-size", type=positive_int, default=32)
     parser.add_argument("--threads", type=positive_int, default=4)
     args = parser.parse_args(argv)
+    if args.hq_min_score is not None and (not math.isfinite(args.hq_min_score) or not 0 <= args.hq_min_score <= 1):
+        parser.error("hq-min-score must be finite and between zero and one")
+    if args.hq_shared_classifier is not None and args.hq_min_score is None:
+        parser.error("hq-shared-classifier requires hq-min-score")
     output = args.output.resolve()
     if output.exists():
         parser.error(f"{output} already exists; choose a new run directory")
     policy = load_policy(args.policy_manifest)
     source_manifest_path = args.input.with_name("manifest.json")
-    classifier_manifest_path = args.classifier_checkpoint.with_name("manifest.json")
+    chosen_classifier = args.hq_shared_classifier or args.classifier_checkpoint
+    classifier_manifest_path = chosen_classifier.with_name("manifest.json")
     source = json.loads(source_manifest_path.read_text())
     classifier = json.loads(classifier_manifest_path.read_text())
     gpt_manifest_path = args.gpt_model_dir / "manifest.json"
@@ -126,8 +159,13 @@ def main(argv=None):
     if (source["status"] != "completed" or classifier["status"] != "completed" or
             gpt_manifest["status"] not in ("completed", "evaluated")):
         raise ValueError("Source and model runs must be completed")
-    if source["model"] != json.loads((args.classifier_checkpoint.parent / "inputs/embedding_manifest.json").read_text())["model"]:
-        raise ValueError("Pool and classifier encoder provenance differ")
+    if args.hq_shared_classifier is None:
+        if source["model"] != json.loads((args.classifier_checkpoint.parent / "inputs/embedding_manifest.json").read_text())["model"]:
+            raise ValueError("Pool and classifier encoder provenance differ")
+    else:
+        from pipelines.hq_plus import embedding_metadata
+        if classifier["embedding_model"] != embedding_metadata():
+            raise ValueError("Shared classifier must match the exact HQ-Plus feature contract")
     count = pq.read_metadata(args.input).num_rows
     if count != args.expected_docs:
         raise ValueError(f"Expected {args.expected_docs} frozen documents; found {count}")
@@ -137,7 +175,7 @@ def main(argv=None):
         if any(not value for value in values) or len(set(values)) != count:
             raise ValueError(f"Source {name} values must be present and unique")
     source_hash = verify_recorded_file(args.input, source)
-    verify_recorded_file(args.classifier_checkpoint, classifier)
+    verify_recorded_file(chosen_classifier, classifier)
     # Compare against the frozen pilot, so newer GPT weights cannot inherit GPT95.
     pilot_inputs = json.loads(args.policy_manifest.read_text())["input_checksums"]
     def verify_pilot(path):
@@ -153,20 +191,13 @@ def main(argv=None):
     torch.manual_seed(42)
     torch.use_deterministic_algorithms(True)
     torch.backends.cuda.matmul.allow_tf32 = False
-    schema = output_schema(args.input)
+    schema = output_schema(args.input, hq_plus=args.hq_min_score is not None)
     def writer(folder):
         return ParquetWriter(str(output / folder), compression="zstd", expand_metadata=True, schema=schema)
-    shared = dict(device=args.device, batch_size=args.batch_size, inference_batch_size=args.inference_batch_size)
-    filters = [
-        ClassifierScoreFilter(args.classifier_checkpoint, min_score=None, local_files_only=True,
-                              exclusion_writer=writer("rejected/classifier"), **shared),
-        GPTScoreFilter(args.gpt_model_dir, max_score=policy["gpt_cut"],
-                       exclusion_writer=writer("rejected/gpt"), **shared),
-        ChunkScoreFilter(max_score=policy["chunk_cut"], local_files_only=True,
-                         exclusion_writer=writer("rejected/chunk"), **shared),
-    ]
+    filters = make_filters(args,policy,writer)
     configurations = [stage.configuration() for stage in filters]
-    for entry in configurations[1]["inputs"]:
+    gpt_configuration = next(stage.configuration() for stage in filters if isinstance(stage,GPTScoreFilter))
+    for entry in gpt_configuration["inputs"]:
         path = Path(entry["path"])
         # Verify tokenizer and selected .pt files against the GPT run manifest.
         if path.name != "classifier.json":
@@ -174,7 +205,7 @@ def main(argv=None):
     output.mkdir(parents=True)
     inputs = output / "inputs"
     inputs.mkdir()
-    snapshots = [Path(__file__), ROOT / "pipelines/score_filters.py", ROOT / "pipelines/fineweb2.py",
+    snapshots = [Path(__file__), ROOT / "pipelines/score_filters.py", ROOT / "pipelines/hq_plus.py", ROOT / "pipelines/fineweb2.py",
                  ROOT / "experiments/seo/train_classifier.py", ROOT / "experiments/seo/embed_cluster.py",
                  ROOT / "experiments/seo/train_gpt.py", ROOT / "experiments/seo/train_gru.py",
                  ROOT / "pyproject.toml", ROOT / "uv.lock"]
@@ -188,6 +219,8 @@ def main(argv=None):
         source=dict(path=str(args.input.resolve()), sha256=source_hash, documents=count),
         policy=policy, flywheel=FLYWHEEL, filters=configurations, limit=args.limit,
         seed=42, threads=args.threads, tasks=1, workers=1,
+        hq_plus_min_score=args.hq_min_score, shared_document_encoder=args.hq_shared_classifier is not None,
+        shared_encoder_scope="HQ-Plus and optional three-class head only; Gemma chunk coherence remains separate",
         scope="prefix smoke run" if args.limit else "full frozen 100k pool",
         provenance=dict(dataset="HuggingFaceFW/fineweb-2", config="ita_Latn",
             revision="af9c13333eb981300149d5ca60a8e9d659b276b9", license="ODC-By1.0/Common Crawl terms",
@@ -201,8 +234,10 @@ def main(argv=None):
             PoolReader(str(args.input.parent), glob_pattern=args.input.name, adapter=pool_adapter, limit=args.limit or -1),
             *filters, writer("retained"),
         ], tasks=1, workers=1, logging_dir=str(output / "logs")).run()
-        partitions = {name: partition_metrics(output / name) for name in
-                      ["retained", "rejected/classifier", "rejected/gpt", "rejected/chunk"]}
+        partition_names = ["retained", "rejected/classifier", "rejected/gpt", "rejected/chunk"]
+        if args.hq_min_score is not None:
+            partition_names.append("rejected/hq_plus")
+        partitions = {name: partition_metrics(output / name) for name in partition_names}
         expected = min(count, args.limit) if args.limit else count
         if sum(p["documents"] for p in partitions.values()) != expected:
             raise ValueError("Retained/rejected counts do not partition the input")

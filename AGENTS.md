@@ -16,5 +16,5 @@ Hugging Face, starting with FineWeb2. Explore cleaning and optional synthetic da
 - Use the local Flywheel repo to retain research methods, decisions, and findings instead of creating one-off Markdown files.
 - Keep the README short and stable; do not edit it for every change or add experiment-specific instructions.
 - Update an existing relevant Flywheel node for incremental findings and policy refinements. Create a new node only for a distinct, substantial research question, method, or result; do not create nodes for routine experiments, implementation changes, or housekeeping.
-- Keep research nodes focused on methods and results; omit routine implementation and migration details.
+- Keep Flywheel nodes focused on experiment methods, results, limitations, and future research directions. Omit user requests, conversation history, crashes, job lifecycle, routine implementation/migration details, and housekeeping.
 - Validate changed behavior with focused checks; record useful commands and assumptions in run metadata or the relevant Flywheel node.

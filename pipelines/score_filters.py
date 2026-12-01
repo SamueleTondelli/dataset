@@ -192,6 +192,8 @@ class ClassifierScoreFilter(_ScoreFilter):
 
         model, saved = load_model(self.checkpoint, self.device)
         meta = saved["embedding_model"]
+        if meta["id"] == "FacebookAI/xlm-roberta-base":
+            raise ValueError("Use HQPlusScoreFilter with classifier_checkpoint for the XLM-R prefix feature contract")
         config = EncoderConfig(meta["id"], meta["revision"], meta["prefix"],
                                8192 if "gemma" in meta["id"].lower() else 512)
         encoder = _Encoder(config, self.device, self.cache_dir, self.local_files_only)
@@ -241,6 +243,100 @@ class ClassifierScoreFilter(_ScoreFilter):
         if self.argmax_good:
             result.update(comparison="argmax == good_text", threshold=None)
         return result
+
+
+class HQPlusScoreFilter(_ScoreFilter):
+    """Keep sigmoid(HQ-Plus logit) >= min_score on the first 512 tokens.
+
+    Optionally apply a compatible three-class head to the SAME XLM-R vectors.
+    This avoids a second encoder pass, even when one head rejects a document.
+    Raw text is preserved; embeddings are never put into document metadata.
+    """
+
+    name = "HQ-Plus score"
+    score_key = "hq_plus_score"
+    minimum = True
+
+    def __init__(self, *, min_score, classifier_checkpoint=None, classifier_min_score=None,
+                 cache_dir=ROOT / "artifacts/.cache/huggingface/hub", local_files_only=False, **kwargs):
+        kwargs.setdefault("inference_batch_size", 8)
+        super().__init__(min_score, **kwargs)
+        if not 0 <= min_score <= 1:
+            raise ValueError("min_score must be between 0 and 1")
+        if classifier_min_score is not None and (isinstance(classifier_min_score, bool) or
+                not isinstance(classifier_min_score, Real) or not math.isfinite(classifier_min_score) or
+                not 0 <= classifier_min_score <= 1):
+            raise ValueError("classifier_min_score must be between 0 and 1")
+        if classifier_min_score is not None and classifier_checkpoint is None:
+            raise ValueError("classifier_min_score requires a classifier checkpoint")
+        self.classifier_checkpoint = Path(classifier_checkpoint) if classifier_checkpoint else None
+        self.classifier_min_score = classifier_min_score
+        self.cache_dir, self.local_files_only = Path(cache_dir), local_files_only
+
+    def _load(self):
+        from pipelines.hq_plus import XLMREncoder, embedding_metadata, load_hq_head
+        from experiments.seo.train_classifier import load_model
+
+        classifier = None
+        if self.classifier_checkpoint is not None:
+            classifier, saved = load_model(self.classifier_checkpoint, self.device, embedding_metadata())
+            for key in ("max_length", "dtype", "text_processing"):
+                if saved["embedding_model"].get(key) != embedding_metadata()[key]:
+                    raise ValueError(f"Shared classifier embedding mismatch: {key}")
+            if saved["input_dim"] != 768:
+                raise ValueError("Shared classifier must use 768D XLM-R features")
+        encoder = XLMREncoder(self.device, self.cache_dir, self.local_files_only)
+        head, _ = load_hq_head(self.device, self.cache_dir, self.local_files_only)
+        self._scorer = encoder, head, classifier
+
+    def _score_batch(self, batch):
+        import torch
+
+        if self._scorer is None:
+            self._load()
+        encoder, head, classifier = self._scorer
+        scores = []
+        with torch.inference_mode():
+            for start in range(0, len(batch), self.inference_batch_size):
+                group = batch[start:start + self.inference_batch_size]
+                vectors, lengths = encoder.embed([doc.text for doc in group])
+                logits = head(vectors).float()
+                scores.extend(logits.sigmoid().cpu().tolist())
+                for doc, logit, length in zip(group, logits.cpu().tolist(), lengths):
+                    doc.metadata.update(hq_plus_logit=float(logit) if math.isfinite(logit) else None,
+                        hq_input_tokens=int(length), hq_scored_tokens=min(int(length),512), hq_truncated=bool(length>512))
+                if classifier is not None:
+                    probabilities = classifier(vectors).softmax(-1).cpu()
+                    for doc, probabilities_row in zip(group, probabilities):
+                        valid = bool(torch.isfinite(probabilities_row).all())
+                        doc.metadata["classifier_score"] = float(probabilities_row[2]) if valid else None
+                        doc.metadata["classifier_prediction"] = ("word_salad", "legible_bad", "good_text")[int(probabilities_row.argmax())] if valid else None
+        return scores
+
+    def filter_batch(self, batch):
+        results = super().filter_batch(batch)
+        if self.classifier_checkpoint is None:
+            return results
+        for index, (doc, result) in enumerate(zip(batch, results)):
+            if result is not True:
+                continue
+            score = doc.metadata.get("classifier_score")
+            if score is None or not math.isfinite(score):
+                results[index] = (False, "invalid_classifier_score")
+            elif (doc.metadata["classifier_prediction"] != "good_text" if self.classifier_min_score is None
+                  else score < self.classifier_min_score):
+                results[index] = (False, "classifier_score")
+        return results
+
+    def configuration(self):
+        from pipelines.hq_plus import MODEL, MODEL_REVISION, embedding_metadata
+
+        return super().configuration() | dict(encoder=embedding_metadata(),
+            hq_model=dict(id=MODEL, revision=MODEL_REVISION, license="Apache-2.0"),
+            classifier_checkpoint=_file_info(self.classifier_checkpoint) if self.classifier_checkpoint else None,
+            classifier_rule="argmax == good_text" if self.classifier_min_score is None else "P(good_text) >= threshold",
+            classifier_threshold=self.classifier_min_score, local_files_only=self.local_files_only,
+            encoder_passes="One pass per inference batch shared by both heads")
 
 
 class GPTScoreFilter(_ScoreFilter):

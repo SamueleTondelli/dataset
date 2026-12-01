@@ -1,0 +1,121 @@
+{
+  "created_at": "2026-11-10T16:25:59.463903+00:00",
+  "provenance": {
+    "dataset": "HuggingFaceFW/fineweb-2",
+    "config": "ita_Latn",
+    "split": "train",
+    "revision": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+    "license": "ODC-By 1.0 / Common Crawl terms",
+    "synthetic_documents": false
+  },
+  "classifier": {
+    "documents": 13176,
+    "partitions": {
+      "validation": 2552,
+      "train": 7712,
+      "test": 2546,
+      "reserved_evaluation": 366
+    },
+    "labels": {
+      "good_text": 12037,
+      "word_salad": 734,
+      "legible_bad": 405
+    },
+    "training_counts": {
+      "labeled": 12810,
+      "excluded": 366,
+      "dimension": 768,
+      "available_labels": 13176,
+      "reserved_labeled": 366,
+      "counts": {
+        "good_text": 11828,
+        "legible_bad": 345,
+        "word_salad": 637
+      },
+      "splits": {
+        "train": {
+          "documents": 7712,
+          "domains": 1093,
+          "classes": {
+            "good_text": 7099,
+            "legible_bad": 207,
+            "word_salad": 406
+          }
+        },
+        "validation": {
+          "documents": 2552,
+          "domains": 345,
+          "classes": {
+            "good_text": 2366,
+            "word_salad": 117,
+            "legible_bad": 69
+          }
+        },
+        "test": {
+          "documents": 2546,
+          "domains": 339,
+          "classes": {
+            "good_text": 2363,
+            "legible_bad": 69,
+            "word_salad": 114
+          }
+        }
+      }
+    },
+    "text": "Unmodified source text; no embeddings, token sequences, probabilities or model scores included",
+    "label_provenance": "Frozen canonical labels; mainly domain/cluster propagated, with individual overrides; validation/test/reserved rows are explicitly marked and are not training examples",
+    "source_inputs": {
+      "labels_sha256": "2f3606c2b04e7073fa3a5440ad106166c2ad46e7728b1313c7b2880e943ed73e",
+      "raw_source_sha256": "26853c8b6b0782e98ddffcdc26017cc4c15dd7e6888c17eb6206e0c91d6854b2",
+      "partition_predictions_sha256": "a6226aa31d62da7b9fb62334f5645a7c5a8abe1f84500c0cc9c3fa27602cd208"
+    },
+    "feature_regeneration": {
+      "id": "FacebookAI/xlm-roberta-base",
+      "revision": "e73636d4f797dec63c3081bb6ed5c7b0bb3f2089",
+      "prefix": "",
+      "max_length": 512,
+      "pooling": "attention-masked mean including BOS/EOS; first 512 tokens preserving EOS; no L2 normalization",
+      "dtype": "bfloat16",
+      "dimension": 768,
+      "text_processing": "Unmodified source text"
+    }
+  },
+  "gpt": {
+    "training_documents": 4552,
+    "evaluation_documents": 4960,
+    "corpora": {
+      "salad_gold": {
+        "documents": 358,
+        "domains": 247,
+        "normalized_utf8_bytes": 2983581
+      },
+      "salad_augmented": {
+        "documents": 1347,
+        "domains": 987,
+        "normalized_utf8_bytes": 10053197
+      },
+      "good_gold": {
+        "documents": 942,
+        "domains": 692,
+        "normalized_utf8_bytes": 2994885
+      },
+      "good_augmented": {
+        "documents": 3205,
+        "domains": 692,
+        "normalized_utf8_bytes": 10053352
+      }
+    },
+    "selected_pair": "augmented_balanced",
+    "text": "Original text and exact normalized training text; source labels/corpora and fixed split/audit flags preserved; token arrays excluded",
+    "label_provenance": "Canonical labels plus explicitly marked teacher/pseudo labels, as recorded in label_origin and corpora",
+    "source_input_checksums": {
+      "training_documents.parquet": "c748abfb741dc4fa91694d4ed54990013ea09d4045f764ef4199ba1472555fc5",
+      "evaluation_documents.parquet": "232e01f2f7dfdf7187f6c972256cf3637042963f484f228475877ed459865b30"
+    }
+  },
+  "outputs": {
+    "classifier/documents.parquet": "6f692d4fad5d94794c5be13a211313979e1d8ffe330366824b87eb8eac7fa56f",
+    "gpt/evaluation_documents.parquet": "232e01f2f7dfdf7187f6c972256cf3637042963f484f228475877ed459865b30",
+    "gpt/training_documents.parquet": "c748abfb741dc4fa91694d4ed54990013ea09d4045f764ef4199ba1472555fc5"
+  }
+}

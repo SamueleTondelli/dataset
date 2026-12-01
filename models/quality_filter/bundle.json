@@ -1,0 +1,116 @@
+{
+  "format_version": 1,
+  "created_at": "2026-11-10T16:25:59.493976+00:00",
+  "description": "Portable selected FFN/GPT checkpoints and frozen text/label corpora for the Italian quality-filtering pipeline",
+  "paths_relative_to": "repository root",
+  "provenance": {
+    "dataset": "HuggingFaceFW/fineweb-2",
+    "config": "ita_Latn",
+    "split": "train",
+    "revision": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+    "license": "ODC-By 1.0 / Common Crawl terms",
+    "synthetic_documents": false
+  },
+  "defaults": {
+    "classifier_checkpoint": "models/quality_filter/classifier/model.pt",
+    "gpt_model_dir": "models/quality_filter/gpt",
+    "policy_manifest": "models/quality_filter/policy.json",
+    "bad_domains_dir": "models/quality_filter/bad_domains",
+    "training_data": "datasets/quality_filter/manifest.json"
+  },
+  "external_models": [
+    {
+      "id": "FacebookAI/xlm-roberta-base",
+      "revision": "e73636d4f797dec63c3081bb6ed5c7b0bb3f2089",
+      "license": "MIT"
+    },
+    {
+      "id": "epfml/FineWeb2-HQ-Plus-Classifier",
+      "revision": "bf13b1ac9448e874d0eb545891a58524d3f9afd1",
+      "license": "Apache-2.0"
+    },
+    {
+      "id": "google/embeddinggemma-2",
+      "revision": "f9972ac22e696a105c482202646979e33e4b5a1e",
+      "license": "Apache-2.0"
+    }
+  ],
+  "note": "Original training manifests retain historical paths for provenance; runtime defaults use only this tracked bundle plus pinned upstream downloads. No training embeddings or token arrays are distributed.",
+  "files": {
+    "datasets/quality_filter/classifier/documents.parquet": {
+      "sha256": "6f692d4fad5d94794c5be13a211313979e1d8ffe330366824b87eb8eac7fa56f",
+      "bytes": 19602642
+    },
+    "datasets/quality_filter/gpt/evaluation_documents.parquet": {
+      "sha256": "232e01f2f7dfdf7187f6c972256cf3637042963f484f228475877ed459865b30",
+      "bytes": 11901103
+    },
+    "datasets/quality_filter/gpt/training_documents.parquet": {
+      "sha256": "c748abfb741dc4fa91694d4ed54990013ea09d4045f764ef4199ba1472555fc5",
+      "bytes": 17180192
+    },
+    "datasets/quality_filter/manifest.json": {
+      "sha256": "e1738d7f1014567c9b271d2f1024335af74dd40d0cad9e0a8b0f8cc66432a8c3",
+      "bytes": 4064
+    },
+    "models/quality_filter/bad_domains/excluded_domains.txt": {
+      "sha256": "186e6e8b9743d34dc413eaa31109f58104dcfcecad2dfbb97113aec0089b6b51",
+      "bytes": 199021
+    },
+    "models/quality_filter/bad_domains/quarantine_domains.txt": {
+      "sha256": "9196f26e59f1e5631b8e8eb43324724479cb5c379249dfb584a6b59076d67206",
+      "bytes": 21224
+    },
+    "models/quality_filter/classifier/manifest.json": {
+      "sha256": "0ca49fce2c847b1fe833548d06296fd074a33d58512c8f859d73a835fb3dc45f",
+      "bytes": 28968
+    },
+    "models/quality_filter/classifier/model.pt": {
+      "sha256": "a9b3a6c2f7a17edbf3e0b86d515a2b8b0d4d94326dbc32ec3ab92c5c8fac3611",
+      "bytes": 923901
+    },
+    "models/quality_filter/gpt/classifier.json": {
+      "sha256": "49dd1b5aa8056279474db398c41a69374a366d5e3f00fb56985f3aa27095eef4",
+      "bytes": 1133
+    },
+    "models/quality_filter/gpt/good_augmented.pt": {
+      "sha256": "5e8255c4d0ce7cef7d34fa37ad2377f2721df9e8b0f2557b76f36928698f6893",
+      "bytes": 6815855
+    },
+    "models/quality_filter/gpt/manifest.json": {
+      "sha256": "f9bd6db18be6f42671bce19fc7e7b05266300c3fb90bc736841c9c275e54adaa",
+      "bytes": 29802
+    },
+    "models/quality_filter/gpt/salad_augmented.pt": {
+      "sha256": "9fc17ffbb761f57a97d6cb35ce16b60e6d08bcd65ad727484e3b17401d64f7f1",
+      "bytes": 6815889
+    },
+    "models/quality_filter/gpt/sentencepiece.model": {
+      "sha256": "525e368bc780a1fef329187443d5f7dc36145b31d657aa381a79ab7f87510779",
+      "bytes": 64472
+    },
+    "models/quality_filter/policy.json": {
+      "sha256": "7bd8c58952383d89165c8578381f485e9403f884c8ce286867a1d9f79b85e766",
+      "bytes": 5243
+    }
+  },
+  "validation": {
+    "status": "passed",
+    "workspace_tests": 21,
+    "export_tests": 11,
+    "export": "Staged Git index exported without ignored artifacts; bundled defaults, checkpoint/tokenizer loading, source text/label schemas, split separation and all bundle checksums checked",
+    "upstream_models": "Pinned HF models reused from cache; default settings allow downloading them when absent",
+    "real_pipeline_smoke": {
+      "documents": 32,
+      "retained": 7,
+      "rejected": 25,
+      "source_shards_eligible": 85,
+      "checkpoint_source": "Exported tracked model files; no original trained-checkpoint directories",
+      "runtime_seconds": 21.11,
+      "memory_max": "4 GiB",
+      "reported_memory_peak": "3 GiB",
+      "reported_swap": "512 MiB"
+    },
+    "unit_test_command": "uv run --offline --no-sync python -m unittest discover -s tests -v"
+  }
+}

@@ -1,0 +1,428 @@
+{
+  "status": "evaluated",
+  "created_at": "2026-11-03T16:18:50.935286+00:00",
+  "model_family": "small_gpt",
+  "seed": 42,
+  "source": "/home/samuele/Desktop/dataset/artifacts/seo-classifier/gru-sentencepiece-v1",
+  "inputs": {
+    "sentencepiece.model": {
+      "path": "/home/samuele/Desktop/dataset/artifacts/seo-classifier/gru-sentencepiece-v1/sentencepiece.model",
+      "sha256": "525e368bc780a1fef329187443d5f7dc36145b31d657aa381a79ab7f87510779"
+    },
+    "training_documents.parquet": {
+      "path": "/home/samuele/Desktop/dataset/artifacts/seo-classifier/gru-sentencepiece-v1/training_documents.parquet",
+      "sha256": "c748abfb741dc4fa91694d4ed54990013ea09d4045f764ef4199ba1472555fc5"
+    },
+    "evaluation_documents.parquet": {
+      "path": "/home/samuele/Desktop/dataset/artifacts/seo-classifier/gru-sentencepiece-v1/evaluation_documents.parquet",
+      "sha256": "232e01f2f7dfdf7187f6c972256cf3637042963f484f228475877ed459865b30"
+    },
+    "tokens.parquet": {
+      "path": "/home/samuele/Desktop/dataset/artifacts/seo-classifier/gru-sentencepiece-v1/tokens.parquet",
+      "sha256": "103b120f79e532427d7c9546a496ac5f5f1fc9d142f00d76d36cc8e28e9fde80"
+    },
+    "source_manifest": {
+      "path": "/home/samuele/Desktop/dataset/artifacts/seo-classifier/gru-sentencepiece-v1/manifest.json",
+      "sha256": "36f30cd601b2a94bc68536fc062c5d80866b7de7ba63de4c25ad12853cba6f67"
+    }
+  },
+  "source_files": {
+    "experiments/seo/train_gpt.py": "2179f6bafe5709edf4dca4a76cb8a44bc618d4e9c567665f7a7c25c726957917",
+    "experiments/seo/train_gru.py": "c0db247e6132029d6e6e7408c08fb3258b8971b8446db731d0e70a743d704360",
+    "experiments/seo/test_train_gpt.py": "aa50b36fdc87645d17b92209f791c56a64cf5674b818bf8297ae390f47d86caf",
+    "experiments/seo/run_gpt_sweep.py": "6e7bc2dcadcecb94aa86f80a90f5b505e0766e360d99bb7d6f0377d8b8176dd8",
+    "experiments/seo/GPT.md": "0bcb045192440f0c0675009cd9cd581b5fb913493175e263f73c3b64a412e919",
+    "pyproject.toml": "193c25e270948c7af5118759e24841dc7a57902db3db0305547b32ca6d5e5b11",
+    "uv.lock": "cd6b98d2302b63ad15462f5753d38d5d58565badd053e3bf5ab51f4f6ffc019c",
+    "README.md": "c384ec616fd77bbbd36478ec26a58649431c316cb603f0a790fee36d7f06c9a3"
+  },
+  "vocab": 4096,
+  "tokenizer_sha256": "525e368bc780a1fef329187443d5f7dc36145b31d657aa381a79ab7f87510779",
+  "provenance": {
+    "dataset": "HuggingFaceFW/fineweb-2",
+    "config": "ita_Latn",
+    "revision": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+    "license": "ODC-By 1.0/Common Crawl terms",
+    "synthetic_documents": false,
+    "kenlm": "0.3.0, LGPL-2.1-or-later core; bundled components retain their licenses",
+    "sentencepiece": "0.2.1, Apache-2.0"
+  },
+  "corpora": {
+    "salad_gold": {
+      "documents": 358,
+      "domains": 247,
+      "normalized_utf8_bytes": 2983581
+    },
+    "salad_augmented": {
+      "documents": 1347,
+      "domains": 987,
+      "normalized_utf8_bytes": 10053197
+    },
+    "good_gold": {
+      "documents": 942,
+      "domains": 692,
+      "normalized_utf8_bytes": 2994885
+    },
+    "good_augmented": {
+      "documents": 3205,
+      "domains": 692,
+      "normalized_utf8_bytes": 10053352
+    }
+  },
+  "tokens": {
+    "salad_gold": 801554,
+    "good_gold": 815082,
+    "salad_augmented": 2691061,
+    "good_augmented": 2765455
+  },
+  "packages": {
+    "torch": "2.9.1",
+    "sentencepiece": "0.2.1",
+    "numpy": "2.5.4",
+    "pyarrow": "26.0.0",
+    "scikit-learn": "1.9.1"
+  },
+  "parameter_counts": [
+    {
+      "id": "trial00",
+      "parameters_per_lm": 1701120
+    },
+    {
+      "id": "trial01",
+      "parameters_per_lm": 1701120
+    },
+    {
+      "id": "trial02",
+      "parameters_per_lm": 1701120
+    },
+    {
+      "id": "trial03",
+      "parameters_per_lm": 1701120
+    },
+    {
+      "id": "trial04",
+      "parameters_per_lm": 1701120
+    },
+    {
+      "id": "trial05",
+      "parameters_per_lm": 1701120
+    },
+    {
+      "id": "trial06",
+      "parameters_per_lm": 1701120
+    },
+    {
+      "id": "trial07",
+      "parameters_per_lm": 1701120
+    },
+    {
+      "id": "trial08",
+      "parameters_per_lm": 1725696
+    },
+    {
+      "id": "trial09",
+      "parameters_per_lm": 1774848
+    },
+    {
+      "id": "trial10",
+      "parameters_per_lm": 1256256
+    },
+    {
+      "id": "trial11",
+      "parameters_per_lm": 2590848
+    },
+    {
+      "id": "trial12",
+      "parameters_per_lm": 739200
+    },
+    {
+      "id": "trial13",
+      "parameters_per_lm": 4240896
+    }
+  ],
+  "architecture": "Decoder-only pre-LayerNorm, learned positions, causal SDPA, GELU MLP4x, tied input/output embeddings; no pretrained weights.",
+  "initialization": "Linear/embedding N(0,.02); zero linear/LN biases; LN gain1; attention-output/MLP-output N(0,.02/sqrt(2*layers)). One tied token/output parameter.",
+  "optimizer": "AdamW beta(.9,.95), eps1e-8; decay matrices only, no decay LN/bias; token-based250k warmup then cosine to10% at24M (fixed horizon across rungs); FP16+dynamic scaler, global clip1.",
+  "protocol": {
+    "target": "Independent good/salad next-token LMs; H_good-H_salad bits/token including EOS.",
+    "context": "Same GRU nonoverlapping within-document target chunks and all tails/EOS. Causal GPT attention within128/256/512 positions; positions reset per chunk. Padding on right, loss ignored; causal mask prevents valid queries seeing padded keys.",
+    "selection": "14 settings, 1M targets/LM; top6 at4M; top3 at12M; top2 at24M. Validation AP, tie AUC then smaller budget. Other corpus pairs at12M/24M for best architecture. No test/audit tuning.",
+    "budgets": "Cumulative real (non-padding) target tokens per LM; final minibatch overshoot retained. Repeated shuffled epochs when needed. No synthetic vocabulary sentences.",
+    "threshold": "Same validation diagnostic cutoffs for comparison; retain raw paired losses and scores. No global or cluster rejection policy applied.",
+    "limits": "Mostly propagated labels; domain split is not generator-family holdout. Existing targeted writing audit is diagnostic only."
+  },
+  "preflight": {
+    "status": "passed",
+    "unit_tests": 11,
+    "unit_test_log": "inputs/unit-tests.log",
+    "gpu_smoke": "smoke.json",
+    "initial_random_bits": 12.057733535766602,
+    "training_bits_after_warmup": {
+      "good_augmented": 10.26778376534857,
+      "salad_gold": 10.32011236537482
+    },
+    "architecture_probes": [
+      {
+        "trial": "trial07",
+        "loss": 8.356131553649902
+      },
+      {
+        "trial": "trial09",
+        "loss": 8.356866836547852
+      },
+      {
+        "trial": "trial11",
+        "loss": 8.357210159301758
+      },
+      {
+        "trial": "trial13",
+        "loss": 8.372715950012207
+      }
+    ],
+    "peak_gpu_bytes": 982098432,
+    "tokenizer_sha256": "525e368bc780a1fef329187443d5f7dc36145b31d657aa381a79ab7f87510779",
+    "checks": [
+      "initialization scales and tied weights",
+      "causal attention and right padding",
+      "EOS/tail token accounting",
+      "dropout disabled at evaluation",
+      "decay grouping and continuous token LR schedule",
+      "exact CPU checkpoint resume",
+      "GRU regression checks",
+      "GPU finite gradients and initial loss",
+      "learning through warmup",
+      "GPU memory extremes"
+    ]
+  },
+  "selected": {
+    "id": "trial05-augmented_balanced",
+    "pair": "augmented_balanced",
+    "width": 192,
+    "layers": 2,
+    "heads": 3,
+    "dropout": 0.1,
+    "lr": 0.001,
+    "weight_decay": 0.01,
+    "batch_size": 32,
+    "context": 128,
+    "warmup_tokens": 250000,
+    "decay_tokens": 24000000,
+    "budget": 24000000,
+    "seed": 42,
+    "threshold": 0.3127599610819982,
+    "high_precision_threshold": 0.2637749972156902,
+    "validation_documents": 2147,
+    "validation_word_salad": 116,
+    "validation_good_text": 2031,
+    "validation_average_precision": 0.9535614154697872,
+    "validation_roc_auc": 0.9919820370464694,
+    "validation_macro_f1": 0.9623201123201124,
+    "validation_word_precision": 0.9629629629629629,
+    "validation_word_recall": 0.896551724137931,
+    "validation_good_false_positive_rate": 0.0019694731659281144,
+    "validation_word_caught": 104,
+    "validation_good_flagged": 4
+  },
+  "gpu": "NVIDIA GeForce RTX 3070",
+  "cuda": "12.8",
+  "cudnn": 91002,
+  "outputs": {
+    "sentencepiece.model": "525e368bc780a1fef329187443d5f7dc36145b31d657aa381a79ab7f87510779",
+    "training_documents.parquet": "c748abfb741dc4fa91694d4ed54990013ea09d4045f764ef4199ba1472555fc5",
+    "evaluation_documents.parquet": "232e01f2f7dfdf7187f6c972256cf3637042963f484f228475877ed459865b30",
+    "tokens.parquet": "103b120f79e532427d7c9546a496ac5f5f1fc9d142f00d76d36cc8e28e9fde80",
+    "search.json": "b3f48c46c8c8e47fa3503a0f49b840495fd75c601e80b377b227420fabbb9233",
+    "smoke.json": "161af24d191bfd0560ee645c82595ae93bdb7a50bd7f670329f14807d427d401",
+    "validation.json": "0f3769173cf465d01a0eb1e973622be7c443a702ff284c5268e77fb0ed1f52a0",
+    "sweep.parquet": "5b68bb542f9c45fd7c1c2f7b6692501931cb42d0c7e1bf7afd4cf3da6ef267a4",
+    "good_augmented.pt": "5e8255c4d0ce7cef7d34fa37ad2377f2721df9e8b0f2557b76f36928698f6893",
+    "salad_augmented.pt": "9fc17ffbb761f57a97d6cb35ce16b60e6d08bcd65ad727484e3b17401d64f7f1",
+    "classifier.json": "49dd1b5aa8056279474db398c41a69374a366d5e3f00fb56985f3aa27095eef4",
+    "evaluation_scores.parquet": "8a0ae20cdc886e21b954e1214ed88b290c79c5f23d08081d82ebee2a1d64d7cf",
+    "evaluation.parquet": "82fc7ca5f963310588c1bf3fafa4f0cd73c54e31635da3b122b2a2fb06975b31",
+    "residual_audit_scores.parquet": "6beda73c328704e63b0ac3ca928ca9d79183d76de094a6329e36a4fbde45cec1",
+    "audit_metrics.parquet": "d360b068c3001be6e770574f6e1ab4222d7e6414d60edaa4ca8924a958cb28cc",
+    "summary.json": "ee5fa1bbe2cc1a556d16d05cc8ae945038ce3c28c9dac3feb9649b4dd567fba7",
+    "postflight_validation.json": "b3e04188c8b888c4a24c0a13589072cbd619a4b92059218c5285ce776942698a",
+    "model_comparison.parquet": "c382dca912272641d35b2ad2ea3f626ae70abebd4b0685735eac5c159d207003",
+    "cluster_ranking_comparison.parquet": "a3d171e4eefbf7b23c6430e0130ad54420ab2ec4c017ff8c64c48200994face8",
+    "report.md": "efc632d40be7eaabd3c956b5b79614e760298ff5840fa85cda1b0d612a3e898b",
+    "inputs/source_gru_manifest.json": "36f30cd601b2a94bc68536fc062c5d80866b7de7ba63de4c25ad12853cba6f67",
+    "inputs/train_gpt.py": "2179f6bafe5709edf4dca4a76cb8a44bc618d4e9c567665f7a7c25c726957917",
+    "inputs/train_gru.py": "c0db247e6132029d6e6e7408c08fb3258b8971b8446db731d0e70a743d704360",
+    "inputs/test_train_gpt.py": "aa50b36fdc87645d17b92209f791c56a64cf5674b818bf8297ae390f47d86caf",
+    "inputs/run_gpt_sweep.py": "6e7bc2dcadcecb94aa86f80a90f5b505e0766e360d99bb7d6f0377d8b8176dd8",
+    "inputs/GPT.md": "0bcb045192440f0c0675009cd9cd581b5fb913493175e263f73c3b64a412e919",
+    "inputs/pyproject.toml": "193c25e270948c7af5118759e24841dc7a57902db3db0305547b32ca6d5e5b11",
+    "inputs/uv.lock": "cd6b98d2302b63ad15462f5753d38d5d58565badd053e3bf5ab51f4f6ffc019c",
+    "inputs/unit-tests.log": "44ff7c50eb17c8f1d95682b3ec75574ce7d33f13af8448e24ed9d2c34feeb467",
+    "inputs/README.md": "c384ec616fd77bbbd36478ec26a58649431c316cb603f0a790fee36d7f06c9a3",
+    "inputs/report_gpt.py": "55cb1498b866b0564212dd7aef37d92f7f4ed7b4c3a46cb2122a725f27847289",
+    "prediction_check/input.parquet": "8636006713d3b9b345cb9cdffa04e2e76a96f5fc1ea393d7992b1884452b62ad",
+    "prediction_check/predictions.parquet": "d2586723ad89a2222fcf4a928cb609087c1a71d1d797997ab66097fbb1836bbe",
+    "trials/smoke/good_augmented.pt": "728f5944054eeaa009cd06d4272931144e0457c6df249b6d08c20b3344eb5c07",
+    "trials/smoke/good_augmented-100000.pt": "f996465af137cba017ae9e917bcb276812021c131fcb8d6531e90ed10feeb482",
+    "trials/smoke/salad_gold.pt": "f62968990f382c6961d76f77d86e25d5b3094171f3de7fe46cc1e4ff4392e867",
+    "trials/smoke/salad_gold-100000.pt": "a9de082d2ef2fbe56b4ed16f6195ac5501da4dde36011cafe6db8c54d6f92a86",
+    "trials/smoke/result-100000.json": "84de8f3309807994b5138274924fcea6dcea4170ba66e76702d782d8473a6d9c",
+    "trials/smoke/validation-100000.parquet": "16a87dbe56cb17e28a2ae083968ec5d147de5aa8589e9ad02e707a4673d477b3",
+    "trials/smoke/good_augmented-250000.pt": "d7405ffb7ce8c5cb90715dae3c0ea68f2aef7bd176466cf7d397d614e23f675f",
+    "trials/smoke/salad_gold-250000.pt": "ee92120e0a60e17f13c8e923b09d6ea04a60ad8614a6cd6d466ff02303121010",
+    "trials/smoke/result-250000.json": "210b5e21322f09ca2a71f1edbba69ba003ec8c629681bf9c1638ba7b05ac5456",
+    "trials/smoke/validation-250000.parquet": "6894d622edbd7c507f016c607ba37930576651d94aab1869b46799236270ae32",
+    "trials/trial00/good_augmented.pt": "e044737cf680eb367e6d79c3a60e6fcf96a8fa69eafb7a5d572c47e4b461a7d2",
+    "trials/trial00/good_augmented-1000000.pt": "42c534958541a0bf93b1fb185662161fd17e43c7c62580b66ea41590701ea034",
+    "trials/trial00/salad_gold.pt": "293a5a4b7b9560b6c7119570f91a6b0c244786a2fa9cc76b4e9cbca0105ca557",
+    "trials/trial00/salad_gold-1000000.pt": "46da174765e083ee40a4abbec594ea77c4ff459b44f2a03297ed97c776ed48db",
+    "trials/trial00/result-1000000.json": "a0186e7b80c397cae4cf347f1c479f0f557461c4ddca25a62e8e7e78460f0a0a",
+    "trials/trial00/validation-1000000.parquet": "9b07089f59b4e99817865faa659f909a59588199f462cf00f41b25d712278577",
+    "trials/trial01/good_augmented.pt": "554c84f4413f670b9caeb761bea94658f4dcb0bba5cb1bc69a43d2baae0b7ceb",
+    "trials/trial01/good_augmented-1000000.pt": "f69e68bbce71539167407f264f00f55243d3b7afb53dc33c9079f8bb44e22c7b",
+    "trials/trial01/salad_gold.pt": "3e183f47b99d0fcdf6876b412b5d9f2250d1f970f4b48b46a4ad312e5380103d",
+    "trials/trial01/salad_gold-1000000.pt": "cca103873a0f8948b0911f59891708a04bba0b24014e06f9bb29fe7e28f112d0",
+    "trials/trial01/result-1000000.json": "f82d7b237ee1532885d7cf5e21a3c4f1758a8450e5d9817f6e127863682ff61b",
+    "trials/trial01/validation-1000000.parquet": "1db65c0e1cfdfbd9f33d87048ef0a0667652b67315175b8bd0da30ae30828756",
+    "trials/trial01/good_augmented-4000000.pt": "64b925f21f2ada69e9abe03dd9c63b35996f4444907f4b0aa96ba3032d36916a",
+    "trials/trial01/salad_gold-4000000.pt": "aab4aca0bd6b23e15350293c8dac49bf09d3637108cad3d152c3b251b9cbf975",
+    "trials/trial01/result-4000000.json": "bb23437d09e5a1e7d0aa1bd85f2ca000a468d3deea1e506ffa6b46abc2a0c911",
+    "trials/trial01/validation-4000000.parquet": "557cc4c04b88f019f4f658f4fa606e57e94c319d7ae3232ffaeea39db7179134",
+    "trials/trial02/good_augmented.pt": "984de7d5d18dabbfaaaa287ad4b251b4aad7bbf8afb650f246b7d2fafab47bad",
+    "trials/trial02/good_augmented-1000000.pt": "a67385b9ebb8482de9c57fcdb29113823d30d44561c8399da33fec7241045ed1",
+    "trials/trial02/salad_gold.pt": "792518113a28092ecdbcf0d763e0bfcd4ea2734ef9479331bc31bede73b5cf5f",
+    "trials/trial02/salad_gold-1000000.pt": "292cf3e3fcc7644e614e285fb11350842c6000a856d959eec9079585a0e0df5e",
+    "trials/trial02/result-1000000.json": "9286239c3367b824b5a6d53ec683f8af25d6ce975d722659e93c6bee2f2edc99",
+    "trials/trial02/validation-1000000.parquet": "8be388f0d81f378d252fd38aa0d47c8f222428011d89717256e4ff5d30849c41",
+    "trials/trial03/good_augmented.pt": "86e3100361ed540a65712a5d947a1d217ce5b8a6c049eb8d9e47060160bc21b2",
+    "trials/trial03/good_augmented-1000000.pt": "384647dd324528a987f7ad04277d7fc18ede915a138114b0a76a6baac7bb364e",
+    "trials/trial03/salad_gold.pt": "06ed343992ff11a63376f1fb0d6c59e4db28f0d13071c40bf1d4d69e1ff7fc6c",
+    "trials/trial03/salad_gold-1000000.pt": "3d0f33f6f31ca4102d03ce6f3739202fa33d9a41c3ad974e747596019a188e5e",
+    "trials/trial03/result-1000000.json": "d2cafec11a320e86dfa61aaff6d529d87c21bbeb29da69c3f9624fa9d5a37c6d",
+    "trials/trial03/validation-1000000.parquet": "d44ced47a54f6fdc30ccbee3fc7682fcba66bfffff95e877a56326e102cbcc7e",
+    "trials/trial04/good_augmented.pt": "51daf129cad437a7efb3a55bfdd9362224b7f240ebfe4f62b465705fc2938b45",
+    "trials/trial04/good_augmented-1000000.pt": "4aec4171be0c42e986de6e33ff01b1354b096396ea76cffb0e9d9081b50a19c5",
+    "trials/trial04/salad_gold.pt": "900668c5d618eafb1a990b75c7f44be8c9780882d66bcb65a1ee7c9100f6b830",
+    "trials/trial04/salad_gold-1000000.pt": "eef0c32da6cbd5853fca73a0f665562eb5fe111eb8383f5284f023f33346bb52",
+    "trials/trial04/result-1000000.json": "2b7ead2b1ec3694ce4f199756257623363dbc5f84fa241f7572fadc5e9c1183d",
+    "trials/trial04/validation-1000000.parquet": "c0250162ee3b8fe8aafdd70a5b85ebe73cafb8c57786ecba74b3cbd288a3d9f8",
+    "trials/trial05/good_augmented.pt": "3f357ab5c1173afd035ae477f75ad11dc75fbc1121049cdc4474e9fc09e9fbd6",
+    "trials/trial05/good_augmented-1000000.pt": "af757f3ea8341f74c73775128e81ee348762e36239fcb6984bd8cc2b1f6f4e5d",
+    "trials/trial05/salad_gold.pt": "0d4f3e89a2983fae01232564388aa296d133bc54108e29400d4c41e328490c29",
+    "trials/trial05/salad_gold-1000000.pt": "e2532df2180a37a3f3457f49fe669cbb78e6f8a023dc1df52234284c65a05d28",
+    "trials/trial05/result-1000000.json": "2cfa828027acfb85724466af3a2bb1a4b47acc20b4c75684a59dc85b26941d5a",
+    "trials/trial05/validation-1000000.parquet": "be03ea9f8c25840db7ebbc7acf86e2c5021ae809fa9d1eb61abc0ea1e54d182d",
+    "trials/trial05/good_augmented-4000000.pt": "c6ab1b109b1c8451faad8a8118f09f7b7e690d2a0438d08c9ab84ef057078c2a",
+    "trials/trial05/salad_gold-4000000.pt": "a8a511927cd8a23bf5a13e0a341425962e19a287e8f9ed09e6b7d88f03037cda",
+    "trials/trial05/result-4000000.json": "dee73d1a1d7531476acb519a9cded82da53b2c4d3170e4a0917cf612b3a5d904",
+    "trials/trial05/validation-4000000.parquet": "6468fda8881a92f4f5c4ab86d8ee13611f08482cd8488723b4b87a9dec5e358a",
+    "trials/trial05/good_augmented-12000000.pt": "6f057805df227b3003271fa78eb0a6ee3d44c2c9733460ba71a2cfce4be40662",
+    "trials/trial05/salad_gold-12000000.pt": "fb07a20a0255c2fc8a8d285e7dd3acce9d092066328b2ae5563ec36e932cbb04",
+    "trials/trial05/result-12000000.json": "d94a4d1f0e814e4fba2a5b616f3732fea0d58c1ee1bb40f43a4033fb87147020",
+    "trials/trial05/validation-12000000.parquet": "df5adeaab8edba33e610c31babc89bae6690a51fac19521b18ba6ab5c4620322",
+    "trials/trial05/good_augmented-24000000.pt": "e8fb2ee098c9a89e2267a88377043383e5b11bf1037e3daff275dc0c51e48feb",
+    "trials/trial05/salad_gold-24000000.pt": "06bcd624d6bebdc165a697d06d6db06ce1309cd6ede986ad93730be93b694bca",
+    "trials/trial05/result-24000000.json": "add09497432130a8f9b528372d1f261e4c15c38106ea804d7643a96f53a198c4",
+    "trials/trial05/validation-24000000.parquet": "45ec05693a47162b5d7d02b16f17b68e412db97590090f2e886eb92d9a66761f",
+    "trials/trial06/good_augmented.pt": "d095d3ebb416ebe053267672a060fe43252bb870094ada29b9d7201bd9edffe6",
+    "trials/trial06/good_augmented-1000000.pt": "dcf81128912b42b09bd6890b258966bbbfc26b5ab11452262ef1a9c135f2fb78",
+    "trials/trial06/salad_gold.pt": "3341f7375dd453ebd763dd56ead3d63d6176f797e2490ac8b71935f7fa7cfb3f",
+    "trials/trial06/salad_gold-1000000.pt": "f8817d1441b33f111d768f7d3e0c6c79f05eabcef0be2ef860e0244073dd2151",
+    "trials/trial06/result-1000000.json": "78df21e849d25bd15b231894da7bfa98283e5f22ec2f623c1959f09dc4786ac0",
+    "trials/trial06/validation-1000000.parquet": "83f781e65f5758b2f4e62be3d23c45bc35d9ba136df1ec388043cdf09bae68b1",
+    "trials/trial07/good_augmented.pt": "21c6d224f5521ebf125e7de6a1ef004e129b1223828d6b7237e09be089931fc0",
+    "trials/trial07/good_augmented-1000000.pt": "805e3b8d76536a6003094d59526428c876d7dd6f147cbf21ac38c536c2f9f74d",
+    "trials/trial07/salad_gold.pt": "b3b5016e0a892407ee37b62c6e93f57c599417f8ce9183353ef6dbf9f65141ae",
+    "trials/trial07/salad_gold-1000000.pt": "40340f4d6879e9e1566348263fe73440af1a4822c1053d947b4755b43932fa3c",
+    "trials/trial07/result-1000000.json": "2e77165af2f7ac50d3c3ad41aa775bdccc08475b3bf27e1f438b6ee204939593",
+    "trials/trial07/validation-1000000.parquet": "71b22471abbb6b9f858530261d47b0725889296b44bc5890dbbf85942ae8ca26",
+    "trials/trial08/good_augmented.pt": "940352a9a9ef8beaa397255dc2df3c7f41b6d4ce9b42f868b5d5f5d0806171f8",
+    "trials/trial08/good_augmented-1000000.pt": "6e124c034ee4cca959082a2a91cbce7a4e8100180581301bd5065ff905681a8e",
+    "trials/trial08/salad_gold.pt": "0e0c6bc9b64dec353f45da560b896612d9cf45807bbf3fe0cc5242be3b65a451",
+    "trials/trial08/salad_gold-1000000.pt": "36411fe93035be65b7605291591c31863cca3ee058d45cf8da249ff425dc0a8d",
+    "trials/trial08/result-1000000.json": "097c304243a32c43b6b63cca490b067d789e370550b16ddf7bcadc9d884df34a",
+    "trials/trial08/validation-1000000.parquet": "7fc8ac4dd857580938293ba62458961c6f17f0c83a3f0f7d3aa29fc898cd98ee",
+    "trials/trial09/good_augmented.pt": "b995c3fd6ebff5dff4d210d4a57e72efddcdc3fb152e6e7529e4b697ccab0685",
+    "trials/trial09/good_augmented-1000000.pt": "b281a3f65f366fc50bbe78d57b9b76de06cb356bd7eb790a18115f89402b49e3",
+    "trials/trial09/salad_gold.pt": "749261857cb5ce21e18acf45f711603457daf89b8a4df1af8be218cfb20e22a8",
+    "trials/trial09/salad_gold-1000000.pt": "1c2617e26696dc476f33dfd9de974bc172edf8f5630d3e17f49ea55333b42ad0",
+    "trials/trial09/result-1000000.json": "40f20d085964eacf4e67b0470f8e82267fc168759046f2da0d5cd04830540a1f",
+    "trials/trial09/validation-1000000.parquet": "cc94676f65dda48b2ad888c1c99b4b7d6e571a43723d1ba4d6907bd16b8a8551",
+    "trials/trial10/good_augmented.pt": "4f4a1f86953368e37f332dc9f8a7fa2a4f0d34815632a1d2b6e8029c5c808701",
+    "trials/trial10/good_augmented-1000000.pt": "632f066a5ed5af7994dad07e3f2f486ed127a59ee5d8f600822b27be9e8c7dc9",
+    "trials/trial10/salad_gold.pt": "e8b7d4f5fbd0a64756ab70614e027c461b333c741db52adc107658e64d3c0417",
+    "trials/trial10/salad_gold-1000000.pt": "65b41a2dc9af41a93cf33c045e8f42c142ed6e9b937421c726f17afb624784b3",
+    "trials/trial10/result-1000000.json": "6d9700b877d11979ab27217612989d519842319e00903c6b253ba03588372dbf",
+    "trials/trial10/validation-1000000.parquet": "1e2a957ec73865391781538e1d533aa14f77e8f9b1bd955436c364c1caf09c9b",
+    "trials/trial10/good_augmented-4000000.pt": "200e581c8821d4534d2fe44e04e9e57b6400d8f985763dfe8961cdc5fe17c940",
+    "trials/trial10/salad_gold-4000000.pt": "a8206181fe7d3f36de26d1e631cd04918cd5bb5def6ebc2758ef391cabf162b9",
+    "trials/trial10/result-4000000.json": "3d8c1e12e489f6fd3e02cf4b68de0deb7577dd6580749c643ff77a2808dd040c",
+    "trials/trial10/validation-4000000.parquet": "0ba3396bf3969608ede01ec1d07bdfb20cef964caaa17247166b3d79abc4a44e",
+    "trials/trial11/good_augmented.pt": "35fcf08f5086665920040b6af2fefaf0021e49aa94a1ce2042dab1e08276b39d",
+    "trials/trial11/good_augmented-1000000.pt": "087b062c5be3f379142e83b4ec8e07460ead37de5623e00354656b9c6e5b2541",
+    "trials/trial11/salad_gold.pt": "a92fcb11ef385de716d590c5a7c480436844a545e3cce4766a41dbe05b20a7fd",
+    "trials/trial11/salad_gold-1000000.pt": "e89f42d5d0e51817cc69ac88f9b6e6f453d9b74fdfaa18bfaabe660615fe15ff",
+    "trials/trial11/result-1000000.json": "8a09e7d22ea88b53fc6ac93dafae0b367a110413f1a1d559ce0d0527ea9841df",
+    "trials/trial11/validation-1000000.parquet": "6e1b5008f378ae1fa011d5bb823183528e1cc2302937b5ce9c26b18bf5d1e23a",
+    "trials/trial11/good_augmented-4000000.pt": "2c6e27cc77d16efcdb40f4a0874555bc4ca109c854bc4457592a706c497c5244",
+    "trials/trial11/salad_gold-4000000.pt": "fac6cfcf9d4068a266c22eda2fd7ddfe20c02b7a36adc86775d296d5399595f5",
+    "trials/trial11/result-4000000.json": "4bf610f2e7204884ca74b8ee0b5c8b96e6696831ccc9c16d9e7f7540ad31e34c",
+    "trials/trial11/validation-4000000.parquet": "0ac4555c1af418944e96ca49d62b7a216892e41b28b8eb3d9b346d1276af107f",
+    "trials/trial11/good_augmented-12000000.pt": "9c43fbb4e3af7d70b0105cf6243e281938c8eecd55ef1ccd284240844afb68c3",
+    "trials/trial11/salad_gold-12000000.pt": "5d1066869af94f3a806874d06541fef53a22b38aaf8eb75a22f15c60ee799cc6",
+    "trials/trial11/result-12000000.json": "93c84aed7f85d9620bb75f4cd0c1f28a6524bec80f02dfa241acebf535993239",
+    "trials/trial11/validation-12000000.parquet": "25f94a337015db048857811e0fd4d8d831d73b9bc4759a81ee84b3e1924ddfe7",
+    "trials/trial11/good_augmented-24000000.pt": "9ad6ae361b5b916af471c7303df02557ec4681f8819de405ebfc22175ea5c972",
+    "trials/trial11/salad_gold-24000000.pt": "0f1a01c31d1f1be7d1c05b09a19307998d8fa889762848f58a5e5b4f45ec9ca0",
+    "trials/trial11/result-24000000.json": "7d10d245a406f665d558620b98ef542f953d191435bf28711aaa66b309678cfe",
+    "trials/trial11/validation-24000000.parquet": "08a10f488c5b0e8d870fac4e87e36a13e1e0df226cfdb68bebc4145660a4f941",
+    "trials/trial12/good_augmented.pt": "70f8fd1e740f3413fee4b3a0294ffa5a9ef39778ddafa4f59741a4281092f0a7",
+    "trials/trial12/good_augmented-1000000.pt": "b7e96f89e15a2f748844c8ed4a5fb0c80435564eb4a0d6c2d6c5001fb3d82014",
+    "trials/trial12/salad_gold.pt": "84edc8fb3cd6b41b6781768b4d3c3aef52aeb9d1792953e7d91dfabda63268b2",
+    "trials/trial12/salad_gold-1000000.pt": "99d2370f8f0892b9a24b66b3c6ac22fe1388b499c4e9b4ee73fc6c801bb6bc4e",
+    "trials/trial12/result-1000000.json": "6f1e911bee05ae46dafcde53e64f68270f4fca12360193f51ca517b82f798f09",
+    "trials/trial12/validation-1000000.parquet": "9791fa140a2a3802674a2e6c70d0b29596d22ab3d0aa34f6b7c427376831ecb5",
+    "trials/trial12/good_augmented-4000000.pt": "cbe90ebdc0b5b12607dc076e7acd1931f2eecafccd694277f269618bab7ab496",
+    "trials/trial12/salad_gold-4000000.pt": "b2da6e83ec4044f06f744e8a5eb34d78de8389aeccbad71061803ce5eb752251",
+    "trials/trial12/result-4000000.json": "794175b5f6f0651d8840a305ef84e1defa291a679ee7e2220d42f5eec373cccf",
+    "trials/trial12/validation-4000000.parquet": "35410891603083323994507ce757bdea78d42ef4b123edde3d6a43a706b8dccf",
+    "trials/trial12/good_augmented-12000000.pt": "3d0a297fbf4f6726504b321ad0799bdf143a418822fcd2d20f2c7d2f8deec62b",
+    "trials/trial12/salad_gold-12000000.pt": "f00e364ac7d37d219b4ae567b46c8c81d3b5e4f15ee29b0fcb7e762a86224f79",
+    "trials/trial12/result-12000000.json": "c59057f1a9d0d16d9ed2b86f9d8096ab505890bd0c23b71a2df33d2b669846df",
+    "trials/trial12/validation-12000000.parquet": "0da6ef7acb94f3fd194a687ff79fc66bc5bf04ded2719b2e185e64932e16084e",
+    "trials/trial13/good_augmented.pt": "5c945452e2e82d87c0beb0fc2deb0fe09b974d538928f841114a433e1b95d4d2",
+    "trials/trial13/good_augmented-1000000.pt": "2100e0941aabd64810f1efbb88d7c6b2f3ded0dc11a4183c014c8ca1b0b3731b",
+    "trials/trial13/salad_gold.pt": "53439cc030561964572cefa20d8c0da02aa6953d926180dc2ffade0e5ba8b758",
+    "trials/trial13/salad_gold-1000000.pt": "c718e993efd5ec59baafd08295ed65278e9e91c671f75e0d4b6f4c66ca815320",
+    "trials/trial13/result-1000000.json": "b70a8a54ecf24ecaea9c76a718ac944acec441771cd3d89e39336c608a69253d",
+    "trials/trial13/validation-1000000.parquet": "1c095aca8a531b34344f641f53d7068bbd8ac88bf12604fd6f4be47b62761e75",
+    "trials/trial13/good_augmented-4000000.pt": "73d71528f47fdedb27ec267de995c01e8d5a2a543da13e12e549dca40974423e",
+    "trials/trial13/salad_gold-4000000.pt": "ca35af77ebd1fca01cef760b1a00cfd3c7193f3ad59e16293b3c3db8918e04d1",
+    "trials/trial13/result-4000000.json": "9836de4dfb04fb131d45c844fb6ae7ac4d7fcfcc9b84e2db8c9ba026b93cf571",
+    "trials/trial13/validation-4000000.parquet": "e58dca191239002a15e25ab6165b7fe12f0f11fd79f16e2e4d9e3b814038a496",
+    "trials/trial05-gold_balanced/good_gold.pt": "55c26d8ee35e5d55477fb4cd754b56e99e16c57d6a331edba8e2e42e2083da13",
+    "trials/trial05-gold_balanced/good_gold-12000000.pt": "fba140b7f81d6794117fd6ad43848288b8cdc226cf6790a84427304a804d3198",
+    "trials/trial05-gold_balanced/salad_gold.pt": "4826cac89ee811d39b6c4ba618a5f423588cf89aa8e5395fb7110d069daa2961",
+    "trials/trial05-gold_balanced/salad_gold-12000000.pt": "1d3e0c2afe408a0af34887ca6b102b80471d5caa75fbd5486e40f827f5cb21ad",
+    "trials/trial05-gold_balanced/result-12000000.json": "7baf03103dff07ea6d8fa18eb9ba6401198dc80dc37172bad8858a035ae63226",
+    "trials/trial05-gold_balanced/validation-12000000.parquet": "a6a45dd83a783c64f43bbf4a7344466f879534f79b900ecbc1921b5cb37b1de5",
+    "trials/trial05-gold_balanced/good_gold-24000000.pt": "fd562ec78d597daadf183af20fbb67dc386ee19a6b1041a9b519db456c84b3be",
+    "trials/trial05-gold_balanced/salad_gold-24000000.pt": "9efbcef101dab7c70a9f2b519dcbdba1eba1c5b1e86f382f4098bbadbf50f37c",
+    "trials/trial05-gold_balanced/result-24000000.json": "f7493079d8609e4888364c6f1f7ee99c1be6b904d4bbd38a8ac008a641f93ad6",
+    "trials/trial05-gold_balanced/validation-24000000.parquet": "a0048da78fb5131d5fce98def2a25463eb9b27aa3b323dc4ac4c0535d1d0d208",
+    "trials/trial05-augmented_balanced/good_augmented.pt": "c8db2cb82482487ff31ccbcc80a2936b176e537ce3c53967286ea1cc3b35c26c",
+    "trials/trial05-augmented_balanced/good_augmented-12000000.pt": "e4d3c78ed76dc275b1f95d9765417a35aaec019b6e1cf1e3d46b7bb11f8758de",
+    "trials/trial05-augmented_balanced/salad_augmented.pt": "d5c0fd5405bfa3e4480b6f4479e34ac70d9627bfb46bdd15b3d558794579d397",
+    "trials/trial05-augmented_balanced/salad_augmented-12000000.pt": "2c644d798c40d5bb399b664d749feb159dd2518086046d46cfaffefbdbe528b3",
+    "trials/trial05-augmented_balanced/result-12000000.json": "863db399ffd642eeac3233bfa0897eba87919142aef775d5a99d05b522b80f37",
+    "trials/trial05-augmented_balanced/validation-12000000.parquet": "8aa48b873c1155a98a5a459b7b4371c23b04a41f10b546b48691976730fc0eda",
+    "trials/trial05-augmented_balanced/good_augmented-24000000.pt": "5e8255c4d0ce7cef7d34fa37ad2377f2721df9e8b0f2557b76f36928698f6893",
+    "trials/trial05-augmented_balanced/salad_augmented-24000000.pt": "9fc17ffbb761f57a97d6cb35ce16b60e6d08bcd65ad727484e3b17401d64f7f1",
+    "trials/trial05-augmented_balanced/result-24000000.json": "fe08c005a635973e88dbdaf613c57edcdcac862f6cfb535e961064de42a1fb65",
+    "trials/trial05-augmented_balanced/validation-24000000.parquet": "01b78c4abfdd7c321625f1fddef215ed62f778993c4c7195179342716c6db3fc"
+  },
+  "run_status": "completed",
+  "postprocessing": {
+    "script": "/home/samuele/Desktop/dataset/experiments/seo/report_gpt.py",
+    "sha256": "55cb1498b866b0564212dd7aef37d92f7f4ed7b4c3a46cb2122a725f27847289",
+    "cluster_analysis": "/home/samuele/Desktop/dataset/artifacts/seo-filtering/gpt-cluster-distributions-v1"
+  }
+}

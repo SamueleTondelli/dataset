@@ -1,0 +1,88 @@
+{
+  "status": "completed",
+  "created_at": "2026-11-05T18:18:18.069076+00:00",
+  "scope": "Cached-score experimental comparison, not a full-pool filter",
+  "policies": [
+    {
+      "name": "ffn",
+      "gpt_cut": null,
+      "chunk_cut": null
+    },
+    {
+      "name": "gpt_macro",
+      "gpt_cut": 0.3127599610819982,
+      "chunk_cut": null
+    },
+    {
+      "name": "gpt_recall95",
+      "gpt_cut": -0.06563484210991356,
+      "chunk_cut": null
+    },
+    {
+      "name": "chunk_0.10",
+      "gpt_cut": null,
+      "chunk_cut": 0.1
+    },
+    {
+      "name": "cascade_95_0.10",
+      "gpt_cut": -0.06563484210991356,
+      "chunk_cut": 0.1
+    },
+    {
+      "name": "cascade_99_0.08",
+      "gpt_cut": -0.3125628701696757,
+      "chunk_cut": 0.08
+    }
+  ],
+  "missing_chunk_policy": "abstain; use remaining FFN/GPT checks",
+  "previous_run": "/home/samuele/Desktop/dataset/artifacts/seo-filtering/score-cascade-pilot-v1",
+  "coverage": {
+    "full_pool": 100000,
+    "cached_scored": 14897,
+    "ffn_retained_full_pool": 94404,
+    "ffn_retained_scored": 13986,
+    "genuine_short_documents_scored": 2807
+  },
+  "validation": {
+    "cache_hashes_verified": true,
+    "duplicate_scores_agree": true,
+    "thresholds_use_original_gpt_validation_only": true,
+    "all_writing_audits_scored": true,
+    "auxiliary_rules_never_recover_ffn_rejections": true,
+    "missing_chunk_score_never_rejects": true,
+    "short_documents_use_remaining_checks": true,
+    "only_short_missing_chunk_rejections_changed": true
+  },
+  "input_checksums": {
+    "artifacts/seo-classifier/gpt-sentencepiece-v1/classifier.json": "49dd1b5aa8056279474db398c41a69374a366d5e3f00fb56985f3aa27095eef4",
+    "artifacts/seo-classifier/gpt-sentencepiece-v1/manifest.json": "f9bd6db18be6f42671bce19fc7e7b05266300c3fb90bc736841c9c275e54adaa",
+    "artifacts/seo-classifier/gpt-sentencepiece-v1/evaluation_documents.parquet": "232e01f2f7dfdf7187f6c972256cf3637042963f484f228475877ed459865b30",
+    "artifacts/seo-classifier/gpt-sentencepiece-v1/training_documents.parquet": "c748abfb741dc4fa91694d4ed54990013ea09d4045f764ef4199ba1472555fc5",
+    "artifacts/seo-classifier/ffn-gemma2-v2/predictions.parquet": "84535ffbf1f924599cf41b8426a3821b484ff086e5e8704d44a985e507fbf905",
+    "artifacts/seo-filtering/ffn-gemma2-v2-100k/manifest.json": "5314dde3fa233e2fb6784d05672a84155198851ab3b2de1e9130b951c97bcda5",
+    "artifacts/seo-filtering/ffn-gemma2-v2-100k/decisions.parquet": "a297b520f59156accde0eb3dc867e34acf8e039ccae528bb732cc9a4d2c12ebb",
+    "artifacts/seo-filtering/ffn-gemma2-v2-report/writing_audit_decisions.parquet": "9fedb188f1ab798d53e1c2c9aa978394759f2b09b46e3b60467db171eacaefc3",
+    "artifacts/seo-classifier/gpt-sentencepiece-v1/trials/trial05-augmented_balanced/validation-24000000.parquet": "01b78c4abfdd7c321625f1fddef215ed62f778993c4c7195179342716c6db3fc",
+    "artifacts/seo-filtering/cluster-gpt-coherence-v1/manifest.json": "3879d50fdc72ede3bcd7916e47408cdc32bf31589cf146438b4afa7021e5e215",
+    "artifacts/seo-filtering/cluster-gpt-coherence-v1/document_scores.parquet": "decffdb6e2344e95716331f92f58e5c13e627cf395770e81bd7ee316785df185",
+    "artifacts/seo-filtering/cluster-salad-mining-v1/screen/manifest.json": "84d4731a1b8705cdef772d00369b9a844da495e03bda8abe48a77d39ed563a08",
+    "artifacts/seo-filtering/cluster-salad-mining-v1/screen/document_scores.parquet": "ce157ab936b906cb2921b8df7f54d8152190f455f5b86d27ae13012541e94731",
+    "artifacts/seo-filtering/cluster-salad-mining-v1/expanded/manifest.json": "7c894aac1a3449b6086aeceb048a3d9f66e8e12d95102f97eed93a3340653dfa",
+    "artifacts/seo-filtering/cluster-salad-mining-v1/expanded/document_scores.parquet": "ef7129b8de49278e1b30f306b20e1d471e39b07e91b06ed63200aef593608816",
+    "artifacts/seo-embeddings/gemma2-filtered-v2-100k-clusters/umap10_seed42_leaf50_10/assignments.parquet": "89b35b076281390b919f464088a7a3ee1bea6d074a162b835dd8cbc7c65961cc",
+    "artifacts/seo-filtering/score-cascade-pilot-v1/manifest.json": "b28ef05403c14fec753632db80966f9edc2a0357684e09ac7091828ce329dc26",
+    "artifacts/seo-filtering/score-cascade-pilot-v1/scores.parquet": "7861fca8fed224eb35f1505aeaff0735bcdf0a732bae71fe972a14c9d5a6b781",
+    "artifacts/seo-filtering/score-cascade-pilot-v1/pilot_decisions.parquet": "74bbe89ed6dff787ba2795515ba1aed21399b929f4e17d7f56aed0fe11f5f7df"
+  },
+  "outputs": {
+    "scores.parquet": "7861fca8fed224eb35f1505aeaff0735bcdf0a732bae71fe972a14c9d5a6b781",
+    "pilot_decisions.parquet": "5b6a50fbdea9c5c5888c8d508df7b141c97056f897bbf272911d8983a9a9d39e",
+    "metrics.parquet": "90064f9b60014f95e9805f845b019c243a93436c0b81bf3e014aa33ced0f451d",
+    "policy_changes.parquet": "cac6627cf9819705092edd520bcdf02af154ceaffedd1b91669376dcdf260bff",
+    "policy_change_summary.parquet": "f7da246c488be8136c16dee07ddd1cbfbcdbaa2223a5a7660ab71b61221427a4",
+    "report.md": "96336db1c558869a816b4fbcea7c0e688e573d17d36dc0db1e1d45b726d91e92",
+    "inputs/evaluate_score_cascade.py": "7e635e490129a5761796fb184d061e0c06d245b6d66bc5ec41346fc0daa65ef9",
+    "inputs/SCORE_CASCADE.md": "200d91f80da0b30bad096faab823a1e0760749557bf83770097223dc59ae228d",
+    "inputs/test_evaluate_score_cascade.py": "2b4c699839e2e07c8ead3a85872fc08285226e384e1be7684d951ecfe0b9881a"
+  }
+}

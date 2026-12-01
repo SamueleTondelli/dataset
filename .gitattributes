@@ -1,0 +1,4 @@
+# Ship the selected weights and frozen training inputs with ordinary Git.
+models/quality_filter/**/*.pt binary
+models/quality_filter/**/*.model binary
+datasets/quality_filter/**/*.parquet binary
